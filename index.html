@@ -1,0 +1,2894 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجري الإلكتروني v3.9 (مع الصفحات)</title>
+    <!-- Favicon ديناميكي -->
+    <link rel="icon" type="image/png" id="dynamicFavicon" href="favicon.png">
+    <link rel="stylesheet" href="index.css">
+    <!-- 🆕 مكتبة أرقام الدول + الأعلام -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/18.1.1/css/intlTelInput.css" />
+</head>
+<body>
+    <div class="container">
+        <header>
+            <!-- شعار المتجر -->
+            <div class="logo-wrapper" id="storeLogoWrapper" style="display:none;">
+                <img id="storeLogo" src="" alt="شعار المتجر">
+            </div>
+            <h1 id="storeName">متجري الإلكتروني</h1>
+            <p id="storeDescription">اكتشف أفضل المنتجات بأفضل الأسعار</p>
+        </header>
+        
+        <!-- نافذة تسجيل دخول المدير -->
+        <div class="admin-login" id="adminLogin" style="display: none;">
+            <div class="admin-login-card">
+                <h2>تسجيل دخول المدير</h2>
+                <p>أدخل كلمة مرور المدير للوصول إلى لوحة التحكم.</p>
+                <div class="field-group">
+                    <label for="adminPassword">كلمة المرور:</label>
+                    <input type="password" id="adminPassword" placeholder="••••••••">
+                </div>
+                <div class="admin-login-actions">
+                    <button class="btn secondary" onclick="hideAdminLogin()">إلغاء</button>
+                    <button class="btn primary" onclick="checkAdmin()">دخول</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- لوحة تحكم الإعدادات -->
+        <section class="admin-panel" id="adminPanel">
+            <h2 class="section-title">إعدادات المتجر</h2>
+            <div class="admin-card">
+                <div class="two-cols">
+                    <div>
+                        <div class="field-group">
+                            <label for="storeNameInput">اسم المتجر:</label>
+                            <input type="text" id="storeNameInput" placeholder="مثال: متجر سلع متنوعة">
+                        </div>
+                        <div class="field-group">
+                            <label for="storeDescInput">وصف المتجر:</label>
+                            <textarea id="storeDescInput" placeholder="وصف قصير للمتجر يظهر في أعلى الصفحة"></textarea>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="field-group">
+                            <label for="whatsappNumber">رقم الواتساب (مع مفتاح الدولة بدون +):</label>
+                            <input type="text" id="whatsappNumber" placeholder="مثال: 9689xxxxxxx">
+                            <small style="font-size:0.75em;color:#718096;">هذا الرقم يستخدم عند الضغط على زر واتساب لكل منتج.</small>
+                        </div>
+                        <div class="field-group">
+                            <label for="newAdminPassword">تغيير كلمة مرور المدير (اختياري):</label>
+                            <input type="password" id="newAdminPassword" placeholder="اتركه فارغاً للإبقاء على القديمة">
+                        </div>
+
+                        <!-- رابط الشعار -->
+                        <div class="field-group">
+                            <label for="logoUrlInput">رابط شعار المتجر (اختياري):</label>
+                            <input type="text" id="logoUrlInput" placeholder="مثال: uploads/logo.png">
+                            <small style="font-size:0.75em;color:#718096;">
+                                ارفع صورة الشعار إلى مجلد <strong>uploads/</strong> أو أي مسار آخر، ثم ضع الرابط هنا.
+                            </small>
+                        </div>
+
+                        <!-- رابط favicon -->
+                        <div class="field-group">
+                            <label for="faviconUrlInput">رابط الأيقونة (Favicon):</label>
+                            <input type="text" id="faviconUrlInput" placeholder="مثال: uploads/favicon.png">
+                            <small style="font-size:0.75em;color:#718096;">
+                                يفضل صورة مربعة 32×32 أو 48×48 بصيغة .png أو .ico.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="admin-actions">
+                    <button class="btn primary" onclick="updateSettings()">💾 حفظ الإعدادات</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- إدارة المنتجات -->
+        <section class="admin-panel" id="adminProductsPanel">
+            <h2 class="section-title">إدارة المنتجات</h2>
+            <div class="admin-card">
+                <p style="font-size:0.8em;color:#718096;margin-bottom:6px;">
+                    من هنا يمكنك تعديل بيانات المنتجات أو حذفها من المتجر.
+                </p>
+                <div id="adminProductsList" class="admin-products-list">
+                    <!-- تتولد آلياً -->
+                </div>
+            </div>
+        </section>
+
+        <!-- إحصائيات المتجر -->
+        <section class="admin-panel" id="adminStatsPanel">
+            <h2 class="section-title">إحصائيات المتجر</h2>
+            <div class="admin-card">
+                <p style="font-size:0.8em;color:#718096;margin-bottom:6px;">
+                    لمحة سريعة عن حالة المتجر بناءً على المنتجات الحالية (تظهر للمدير فقط).
+                </p>
+                <!-- الصف الأساسي -->
+                <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;">
+                    <div style="background:#f7fafc;border-radius:12px;padding:8px 10px;flex:1;min-width:130px;">
+                        <div style="font-size:0.8em;color:#718096;">عدد المنتجات</div>
+                        <div id="totalProducts" style="font-size:1.1em;font-weight:700;color:#2d3748;">0</div>
+                    </div>
+                    <div style="background:#f7fafc;border-radius:12px;padding:8px 10px;flex:1;min-width:130px;">
+                        <div style="font-size:0.8em;color:#718096;">عدد الأقسام</div>
+                        <div id="totalCategories" style="font-size:1.1em;font-weight:700;color:#2d3748;">0</div>
+                    </div>
+                    <div style="background:#f7fafc;border-radius:12px;padding:8px 10px;flex:1;min-width:150px;">
+                        <div style="font-size:0.8em;color:#718096;">إجمالي الوسائط (صور/فيديو)</div>
+                        <div id="totalMedia" style="font-size:1.1em;font-weight:700;color:#2d3748;">0</div>
+                    </div>
+                </div>
+                <!-- إحصائيات زمنية -->
+                <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">
+                    <div style="background:#ebf8ff;border-radius:12px;padding:8px 10px;flex:1;min-width:130px;">
+                        <div style="font-size:0.8em;color:#2b6cb0;">منتجات اليوم</div>
+                        <div id="productsToday" style="font-size:1.1em;font-weight:700;color:#2c5282;">0</div>
+                    </div>
+                    <div style="background:#f0fff4;border-radius:12px;padding:8px 10px;flex:1;min-width:130px;">
+                        <div style="font-size:0.8em;color:#276749;">آخر 7 أيام</div>
+                        <div id="products7Days" style="font-size:1.1em;font-weight:700;color:#22543d;">0</div>
+                    </div>
+                    <div style="background:#fffaf0;border-radius:12px;padding:8px 10px;flex:1;min-width:150px;">
+                        <div style="font-size:0.8em;color:#b7791f;">آخر 30 يومًا</div>
+                        <div id="products30Days" style="font-size:1.1em;font-weight:700;color:#975a16;">0</div>
+                    </div>
+                </div>
+                <div style="margin-top:10px;">
+                    <div style="font-size:0.8em;color:#718096;margin-bottom:4px;">توزيع المنتجات على الأقسام:</div>
+                    <ul id="statsCategoriesList" style="margin:0;padding-right:18px;font-size:0.85em;color:#4a5568;list-style:disc;">
+                        <!-- تتولد آلياً -->
+                    </ul>
+                    <div id="statsSummary" style="margin-top:8px;font-size:0.8em;color:#718096;">
+                        <!-- ملخص تلقائي -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- إحصائيات الزوار (جديدة – للمدير فقط) -->
+        <section class="admin-panel" id="adminVisitorsPanel">
+            <h2 class="section-title">إحصائيات الزوار</h2>
+            <div class="admin-card">
+                <p style="font-size:0.8em;color:#718096;margin-bottom:6px;">
+                    هنا يمكنك متابعة عدد زوار المتجر والدول التي يزورون منها (لا تظهر هذه البيانات للزوار).
+                </p>
+
+                <!-- أرقام ملخصة -->
+                <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;">
+                    <div style="background:#f7fafc;border-radius:12px;padding:8px 10px;flex:1;min-width:130px;">
+                        <div style="font-size:0.8em;color:#718096;">إجمالي الزيارات</div>
+                        <div id="visitorsTotal" style="font-size:1.1em;font-weight:700;color:#2d3748;">0</div>
+                    </div>
+                    <div style="background:#ebf8ff;border-radius:12px;padding:8px 10px;flex:1;min-width:130px;">
+                        <div style="font-size:0.8em;color:#2b6cb0;">زيارات اليوم</div>
+                        <div id="visitorsToday" style="font-size:1.1em;font-weight:700;color:#2c5282;">0</div>
+                    </div>
+                    <div style="background:#f0fff4;border-radius:12px;padding:8px 10px;flex:1;min-width:130px;">
+                        <div style="font-size:0.8em;color:#276749;">آخر 7 أيام</div>
+                        <div id="visitors7Days" style="font-size:1.1em;font-weight:700;color:#22543d;">0</div>
+                    </div>
+                    <div style="background:#fffaf0;border-radius:12px;padding:8px 10px;flex:1;min-width:150px;">
+                        <div style="font-size:0.8em;color:#b7791f;">آخر 30 يومًا</div>
+                        <div id="visitors30Days" style="font-size:1.1em;font-weight:700;color:#975a16;">0</div>
+                    </div>
+                </div>
+
+                <!-- الدول الأكثر زيارة -->
+                <div style="margin-top:10px;">
+                    <div style="font-size:0.8em;color:#718096;margin-bottom:4px;">
+                        أكثر الدول زيارة:
+                    </div>
+                    <ul id="visitorsCountriesList"
+                        style="margin:0;padding-right:18px;font-size:0.85em;color:#4a5568;list-style:disc;">
+                        <!-- تُملأ من الجافاسكربت -->
+                    </ul>
+                </div>
+
+                <!-- آخر الزوار -->
+                <div style="margin-top:10px;">
+                    <div style="font-size:0.8em;color:#718096;margin-bottom:4px;">
+                        آخر 30 زيارة (IP – الدولة – الصفحة – الوقت):
+                    </div>
+                    <div id="recentVisitorsList"
+                         style="max-height:220px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:10px;padding:6px 8px;font-size:0.8em;color:#4a5568;background:#f7fafc;">
+                        <!-- تُملأ من الجافاسكربت -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 🆕 لوحة المشتركين -->
+        <section class="admin-panel" id="adminSubscribersPanel">
+            <h2 class="section-title">قائمة المشتركين</h2>
+            <div class="admin-card">
+                <p style="font-size:0.8em;color:#718096;margin-bottom:6px;">
+                    هنا تظهر قائمة المشتركين في المتجر (نموذج الاشتراك في واتساب أو غيره). يمكنك نسخ جميع الأرقام أو تصديرها كملف CSV.
+                </p>
+
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                    <button class="btn secondary" type="button" onclick="loadSubscribers()">🔄 تحديث القائمة</button>
+                    <button class="btn secondary" type="button" onclick="copyAllSubscriberPhones()">📋 نسخ كل الأرقام</button>
+                    <button class="btn primary" type="button" onclick="exportSubscribersCSV()">⬇️ تصدير CSV</button>
+                </div>
+
+                <div id="adminSubscribersSummary"
+                     style="font-size:0.8em;color:#4a5568;margin-bottom:6px;">
+                    لا توجد بيانات مشتركين بعد.
+                </div>
+
+                <div style="max-height:260px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:10px;">
+                    <table style="width:100%;border-collapse:collapse;font-size:0.8em;">
+                        <thead style="background:#f7fafc;position:sticky;top:0;z-index:1;">
+                            <tr>
+                                <th style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">#</th>
+                                <th style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">الاسم</th>
+                                <th style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">رقم الجوال</th>
+                                <th style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">البريد الإلكتروني</th>
+                                <th style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">المصدر</th>
+                                <th style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">تاريخ الاشتراك</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminSubscribersTbody">
+                            <tr>
+                                <td colspan="6" style="padding:8px;text-align:center;color:#718096;">
+                                    لا توجد بيانات مشتركين حتى الآن.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- الأقسام -->
+        <div class="top-bar">
+            <h2 class="section-title">الأقسام</h2>
+            <div class="categories" id="categories">
+                <!-- الأزرار تتولد آلياً -->
+            </div>
+        </div>
+
+        <!-- شريط الفلاتر للبحث -->
+        <div class="filters-bar">
+            <div class="filters-row">
+                <div style="flex:1;min-width:160px;">
+                    <div class="filters-label">بحث نصي:</div>
+                    <input type="text" id="searchText" placeholder="ابحث باسم المنتج أو الوصف أو القسم..." oninput="applyFilters()">
+                </div>
+            </div>
+            <div class="filters-row">
+                <div style="flex:1;min-width:120px;">
+                    <div class="filters-label">السعر الأدنى:</div>
+                    <input type="text" id="minPrice" placeholder="مثال: 5" oninput="applyFilters()">
+                </div>
+                <div style="flex:1;min-width:120px;">
+                    <div class="filters-label">السعر الأعلى:</div>
+                    <input type="text" id="maxPrice" placeholder="مثال: 50" oninput="applyFilters()">
+                </div>
+            </div>
+            <div class="filters-row filters-actions">
+                <div style="flex:1;min-width:150px;">
+                    <div class="filters-label">ترتيب النتائج:</div>
+                    <select id="sortBy" onchange="applyFilters()">
+                        <option value="default">ترتيب عادي</option>
+                        <option value="priceAsc">السعر: من الأقل إلى الأعلى</option>
+                        <option value="priceDesc">السعر: من الأعلى إلى الأقل</option>
+                        <option value="newest">الأحدث أولاً</option>
+                        <option value="oldest">الأقدم أولاً</option>
+                    </select>
+                </div>
+                <div style="flex:1;min-width:150px;">
+                    <div class="filters-label">نوع الوسائط:</div>
+                    <select id="mediaType" onchange="applyFilters()">
+                        <option value="all">جميع المنتجات</option>
+                        <option value="withMedia">منتجات تحتوي على وسائط</option>
+                        <option value="imagesOnly">صور فقط</option>
+                        <option value="withVideo">يحتوي على فيديو/يوتيوب</option>
+                        <option value="noMedia">منتجات بدون وسائط</option>
+                    </select>
+                </div>
+                <div style="flex:1;min-width:150px;">
+                    <div class="filters-label">عدد الوسائط:</div>
+                    <select id="mediaCount" onchange="applyFilters()">
+                        <option value="all">كل الأعداد</option>
+                        <option value="1plus">1 وسائط فأكثر</option>
+                        <option value="2plus">2 وسائط فأكثر</option>
+                        <option value="3plus">3 وسائط فأكثر</option>
+                    </select>
+                </div>
+                <div style="flex:1;min-width:170px;">
+                    <div class="filters-label">نوع + عدد الوسائط:</div>
+                    <select id="mediaCombo" onchange="applyFilters()">
+                        <option value="all">بدون تقييد إضافي</option>
+                        <option value="images2plus">صور (2 وسائط فأكثر)</option>
+                        <option value="images3plus">صور (3 وسائط فأكثر)</option>
+                        <option value="videos1plus">فيديو/يوتيوب (1 وسيط فأكثر)</option>
+                        <option value="videos2plus">فيديو/يوتيوب (2 وسائط فأكثر)</option>
+                    </select>
+                </div>
+                <button class="btn secondary small" onclick="resetFilters()">↺ إعادة تعيين الفلاتر</button>
+            </div>
+        </div>
+
+        <!-- لوحة إحصائيات سريعة فوق المنتجات (للمدير فقط) -->
+        <div id="adminTopStats" class="admin-top-stats">
+            <!-- يتم تعبئتها من الجافاسكربت للمدير فقط -->
+        </div>
+
+        <!-- المنتجات -->
+        <h2 class="section-title">المنتجات</h2>
+        <div class="products-grid" id="productsGrid">
+            <!-- كروت المنتجات تتولد آلياً -->
+        </div>
+
+        <!-- شريط الصفحات -->
+        <div id="paginationControls" class="pagination"></div>
+
+        <!-- 🆕 قسم الاشتراك بالعروض برقم الواتساب (نسخة intl-tel-input) -->
+        <section class="subscription-section" id="subscriptionSection">
+            <h2 class="section-title">اشترك ليصلك كل جديد</h2>
+            <p class="subscription-text">
+                ادخل اسمك ورقم الواتساب ليصلك تنبيه عند وجود عروض أو تخفيضات جديدة في المتجر.
+            </p>
+            <div class="subscription-form">
+                <div class="field-group">
+                    <label for="subName">الاسم:</label>
+                    <input type="text" id="subName" placeholder="مثال: أحمد بن سعيد">
+                </div>
+
+                <div class="field-group">
+                    <label for="subPhone">رقم الواتساب:</label>
+                    <!-- حقل الهاتف مع كل الدول + الأعلام + اختيار الدولة تلقائياً من IP -->
+                    <input type="tel" id="subPhone" placeholder="مثال: 9xxxxxxx">
+                    <small style="font-size:0.75em;color:#a0aec0;">
+                        اختر دولتك من القائمة (سيتم تحديدها تلقائياً حسب موقعك إن أمكن)،  
+                        وسيتم حفظ الرقم بصيغة دولية مثل: <strong>009689xxxxxxx</strong>.
+                    </small>
+                </div>
+
+                <button class="btn primary" type="button" onclick="subscribeToOffers()">
+                    📲 اشتراك في تنبيهات العروض
+                </button>
+                <div id="subscriptionMessage" class="subscription-message"></div>
+            </div>
+        </section>
+        <!-- نهاية قسم الاشتراك -->
+
+        <!-- الفوتر (رابط دخول المدير هنا) -->
+        <footer class="site-footer">
+            <div>© <span id="storeNameFooter">متجري الإلكتروني</span></div>
+            <button type="button"
+                    class="admin-link"
+                    id="adminToggleBtn"
+                    onclick="showAdminLogin()">
+                🔐 دخول المدير
+            </button>
+        </footer>
+    </div>
+
+    <!-- زر إضافة منتج -->
+    <button class="add-product-btn" id="addProductBtn" onclick="openAddModal()">
+        <span>➕</span>
+        <span>إضافة منتج جديد</span>
+    </button>
+
+    <!-- زر سلة المشتريات -->
+    <button class="cart-fab" id="cartFab" onclick="openCartModal()">
+        <span>🛒</span>
+        <span id="cartFabLabel">سلة المشتريات (0)</span>
+    </button>
+
+    <!-- نافذة سلة المشتريات -->
+    <div class="admin-login" id="cartModal" style="display:none;">
+        <div class="admin-login-card" style="max-width: 480px; width: 95%;">
+            <h2>سلة المشتريات</h2>
+            <p style="margin-bottom:10px;font-size:0.85em;color:#718096;">
+                هنا تظهر المنتجات التي أضفتها إلى السلة. يمكنك تعديل الكميات أو إزالة منتج قبل إرسال الطلب عبر واتساب.
+            </p>
+
+            <div id="cartItemsContainer">
+                <!-- عناصر السلة تتولد آلياً -->
+            </div>
+
+            <div id="cartTotal"
+                 style="margin-top:10px;font-size:0.9em;color:#2d3748;font-weight:600;">
+            </div>
+
+            <div class="admin-login-actions" style="margin-top:12px;">
+                <button class="btn secondary" onclick="closeCartModal()">إغلاق</button>
+                <button class="btn danger" onclick="clearCart()">🗑 تفريغ السلة</button>
+                <button class="btn primary" onclick="checkoutCart()">🛒 إرسال الطلب عبر واتساب</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة/تعديل منتج -->
+    <div class="admin-login" id="productModal" style="display: none;">
+        <div class="admin-login-card" style="max-width: 480px; width: 95%;">
+            <h2 id="productModalTitle">إضافة منتج جديد</h2>
+            <p id="productModalHint" style="margin-bottom:10px;font-size:0.85em;color:#718096;">
+                أضف بيانات المنتج والوسائط، وسيظهر فوراً في صفحة المتجر لكل الزوار.
+            </p>
+            <div class="field-group">
+                <label for="productName">اسم المنتج:</label>
+                <input type="text" id="productName" placeholder="مثال: سماعة لاسلكية">
+            </div>
+            <div class="field-group">
+                <label for="productCategory">القسم:</label>
+                <input type="text" id="productCategory" placeholder="مثال: إلكترونيات">
+            </div>
+            <div class="field-group">
+                <label for="productPrice">السعر (اختياري مع العملة):</label>
+                <input type="text" id="productPrice" placeholder="مثال: 15 ريال">
+            </div>
+            <div class="field-group">
+                <label for="productDesc">وصف المنتج (اختياري):</label>
+                <textarea id="productDesc" placeholder="وصف مختصر للمنتج"></textarea>
+            </div>
+
+            <!-- وسم مخفي من المتجر -->
+            <div class="field-group">
+                <label style="display:flex;align-items:center;gap:6px;font-size:0.85em;">
+                    <input type="checkbox" id="productHidden" style="width:auto;">
+                    مخفي من المتجر (يظهر للمدير فقط)
+                </label>
+                <small style="font-size:0.75em;color:#718096;">
+                    عند التفعيل لن يظهر هذا المنتج للزوار، لكنه يبقى في لوحة الإدارة ويمكن تعديله أو حذفه.
+                </small>
+            </div>
+
+            <!-- وسم عرض/مخفظ -->
+            <div class="field-group">
+                <label style="display:flex;align-items:center;gap:6px;font-size:0.85em;">
+                    <input type="checkbox" id="productOffer" style="width:auto;">
+                    هذا المنتج على عرض / مخفض
+                </label>
+                <small style="font-size:0.75em;color:#718096;">
+                    عند التفعيل ستظهر شارة حمراء "عرض" على كرت المنتج.
+                </small>
+            </div>
+
+            <!-- ⭐ ملاحظة داخلية (لا تظهر للزوار) -->
+            <div class="field-group">
+                <label for="productInternalNote">ملاحظة داخلية (لا تظهر للزوار):</label>
+                <textarea id="productInternalNote"
+                          placeholder="هذه الملاحظة لا تظهر إلا في لوحة المدير، مثل: سعر الشراء، ملاحظات عن المورد، الخ..."></textarea>
+                <small style="font-size:0.75em;color:#718096;">
+                    هذه الملاحظة لا تظهر للزوار، وتبقى للاستخدام الداخلي فقط في لوحة الإدارة.
+                </small>
+            </div>
+
+            <div class="field-group">
+                <label>صور / فيديوهات المنتج:</label>
+                <div class="upload-options">
+                    <button id="uploadBtn" class="active" onclick="switchMethod('upload')">رفع من الجهاز</button>
+                    <button id="linkBtn" onclick="switchMethod('link')">رابط (صورة/فيديو/يوتيوب)</button>
+                </div>
+
+                <div id="uploadMethod" class="upload-area">
+                    <input type="file" id="productMedia" name="mediaFiles[]" multiple accept="image/*,video/*" onchange="previewMedia(event)">
+                    <p class="upload-hint">يمكنك اختيار أكثر من ملف (صور أو فيديوهات قصيرة). في وضع التعديل، ترك الوسائط فارغة يعني الإبقاء على الوسائط الحالية.</p>
+                </div>
+
+                <div id="linkMethod" class="upload-area" style="display:none;">
+                    <input type="text" id="mediaUrl" placeholder="ضع رابط صورة أو فيديو أو يوتيوب ثم اضغط +">
+                    <button class="btn secondary" style="margin-top:6px;" onclick="addMediaUrl()">➕ إضافة الرابط</button>
+                    <p class="upload-hint">يدعم روابط يوتيوب، ملفات MP4، أو روابط صور مباشرة.</p>
+                </div>
+            </div>
+
+            <!-- وسائط جديدة (قبل الحفظ) -->
+            <div id="previewContainer" class="preview-container">
+                <div class="preview-grid" id="previewGrid"></div>
+                <div class="remove-all" onclick="removeMedia()">🗑 إزالة جميع الوسائط الجديدة</div>
+            </div>
+
+            <!-- الوسائط الحالية للمنتج في وضع التعديل -->
+            <div id="existingMediaSection" class="preview-container" style="margin-top:8px;display:none;">
+                <div style="font-size:0.8em;color:#4a5568;margin-bottom:4px;">
+                    الوسائط الحالية للمنتج (يمكنك حذف أي ملف لا تريده):
+                </div>
+                <div class="preview-grid" id="existingPreviewGrid"></div>
+                <div class="remove-all" onclick="removeAllExistingMedia()">🗑 إزالة كل الوسائط الحالية</div>
+            </div>
+
+            <div class="admin-login-actions" style="margin-top:12px;">
+                <button class="btn secondary" onclick="closeModal()">إلغاء</button>
+                <button class="btn primary" onclick="saveProduct()">
+                    <span id="productModalSaveLabel">✅ إضافة المنتج</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- لايت بوكس -->
+    <div class="lightbox" id="lightbox">
+        <div class="lightbox-content-wrapper">
+            <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+            <button class="lightbox-arrow prev" onclick="lightboxPrev()">‹</button>
+            <button class="lightbox-arrow next" onclick="lightboxNext()">›</button>
+            <div class="lightbox-content" id="lightboxContent"></div>
+        </div>
+    </div>
+
+<script>
+    let products = [];
+    let categories = new Set(['الكل']);
+    let currentFilter = 'الكل';
+    let whatsappNum = '';
+    let adminPassword = 'admin123';
+    let isAdmin = false;
+
+    // المتغيرات الخاصة بالصفحات
+    let currentPage = 1;
+    const itemsPerPage = 9; // عدد المنتجات في كل صفحة
+
+    // فلاتر البحث
+    let searchQuery = '';
+    let minPriceFilter = '';
+    let maxPriceFilter = '';
+    let sortByFilter = 'default';
+    let mediaTypeFilter = 'all';
+    let mediaCountFilter = 'all';
+    let mediaComboFilter = 'all';
+
+    // وسائط جديدة قبل الحفظ في الخادم
+    let fileMedia = [];
+    let linkMedia = [];
+
+    // وسائط المنتج الحالية (الموجودة أصلاً في قاعدة البيانات)
+    let existingMedia = [];
+    let deletedExistingMedia = [];
+
+    // وضع التعديل
+    let editMode = false;
+    let editingProductId = null;
+
+    // لايت بوكس
+    let lightboxMedia = [];
+    let lightboxIndex = 0;
+
+    // سلة المشتريات (محفوظة في localStorage)
+    // [{ productId: 1, qty: 2 }, ...]
+    let cart = [];
+
+    // قائمة المشتركين (تحمّل من subscribers_api.php)
+    let subscribers = [];
+
+    // 🆕 حقل الاشتراك بالواتساب مع مكتبة intl-tel-input
+    let subPhoneITI = null;
+
+    // دوال تطبيق الشعار والفافايكون
+    function applyLogo(url) {
+        const wrapper = document.getElementById('storeLogoWrapper');
+        const img = document.getElementById('storeLogo');
+        if (!wrapper || !img) return;
+
+        if (url && url.trim() !== '') {
+            img.src = url;
+            wrapper.style.display = 'flex';
+        } else {
+            wrapper.style.display = 'none';
+            img.src = '';
+        }
+    }
+
+    function applyFavicon(url) {
+        const link = document.getElementById('dynamicFavicon');
+        if (!link) return;
+
+        if (url && url.trim() !== '') {
+            link.href = url;
+        } else {
+            link.href = 'favicon.png';
+        }
+    }
+
+    async function loadData() {
+        await loadProductsFromServer();
+        await loadSettingsFromServer();
+    }
+
+    async function loadProductsFromServer() {
+        try {
+            const res = await fetch('products_api.php?action=list');
+            const data = await res.json();
+
+            if (data.success && Array.isArray(data.products)) {
+                products = data.products.map(p => ({
+                    id: parseInt(p.id),
+                    name: p.name,
+                    category: p.category,
+                    description: p.description || '',
+                    price: p.price || '',
+                    media: Array.isArray(p.media)
+                        ? p.media.map(m => ({
+                            id: m.id !== undefined ? m.id : null,
+                            type: m.type,
+                            data: m.data
+                          }))
+                        : [],
+                    currentIndex: 0,
+                    createdAt: p.created_at || p.createdAt || null,
+                    hidden: p.hidden === 1 || p.hidden === '1' || p.hidden === true,
+                    offer:
+                        p.offer === 1 ||
+                        p.offer === '1' ||
+                        p.offer === true ||
+                        p.on_sale === 1 ||
+                        p.on_sale === '1' ||
+                        p.on_sale === true,
+                    views: (typeof p.views !== 'undefined')
+                        ? parseInt(p.views)
+                        : (typeof p.views_count !== 'undefined' ? parseInt(p.views_count) : 0),
+                    internalNote: p.internal_note || p.internalNote || ''
+                }));
+
+                categories = new Set(['الكل']);
+                products.forEach(p => {
+                    if (p.category) categories.add(p.category);
+                });
+            } else {
+                products = [];
+            }
+        } catch (err) {
+            console.error('خطأ في تحميل المنتجات من الخادم', err);
+            alert('تعذّر الاتصال بقاعدة البيانات. سيتم عرض المتجر بدون المنتجات المحفوظة.');
+            products = [];
+        }
+
+        updateCategories();
+        currentPage = 1;
+        renderProducts();
+        renderAdminProductsList();
+        renderStats();
+    }
+
+    async function loadSettingsFromServer() {
+        try {
+            const res = await fetch('settings_api.php?action=get');
+            const data = await res.json();
+
+            if (data.success && data.settings) {
+                const s = data.settings;
+
+                const storeName  = s.storeName        || 'متجري الإلكتروني';
+                const storeDesc  = s.storeDescription || 'اكتشف أفضل المنتجات بأفضل الأسعار';
+                whatsappNum      = s.whatsappNum      || '';
+                const logoUrl    = s.logoUrl          || '';
+                const faviconUrl = s.faviconUrl       || '';
+
+                if (s.adminPassword) {
+                    adminPassword = s.adminPassword;
+                }
+
+                document.getElementById('storeName').textContent        = storeName;
+                const footerNameEl = document.getElementById('storeNameFooter');
+                if (footerNameEl) footerNameEl.textContent = storeName;
+
+                document.getElementById('storeDescription').textContent = storeDesc;
+                document.getElementById('storeNameInput').value         = storeName;
+                document.getElementById('storeDescInput').value         = storeDesc;
+                document.getElementById('whatsappNumber').value         = whatsappNum;
+                document.getElementById('logoUrlInput').value           = logoUrl;
+                document.getElementById('faviconUrlInput').value        = faviconUrl;
+
+                applyLogo(logoUrl);
+                applyFavicon(faviconUrl);
+
+                saveSettings();
+            } else {
+                console.warn('لم يتم العثور على إعدادات المتجر من الخادم، سيتم استخدام البيانات المحلية إن وجدت.');
+                loadSettingsFromLocalStorage();
+            }
+        } catch (err) {
+            console.error('خطأ في تحميل إعدادات المتجر من الخادم', err);
+            loadSettingsFromLocalStorage();
+        }
+    }
+
+    async function saveSettingsToServer(settings) {
+        try {
+            const res = await fetch('settings_api.php?action=save', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json;charset=UTF-8'
+                },
+                body: JSON.stringify(settings)
+            });
+
+            const data = await res.json();
+
+            if (!data.success) {
+                alert(data.message || 'فشل حفظ إعدادات المتجر في الخادم');
+                return false;
+            }
+
+            return true;
+        } catch (err) {
+            console.error('خطأ أثناء حفظ الإعدادات في الخادم', err);
+            alert('حدث خطأ أثناء حفظ الإعدادات في الخادم');
+            return false;
+        }
+    }
+
+    function loadSettingsFromLocalStorage() {
+        try {
+            const settingsJson = localStorage.getItem('store_settings');
+            if (!settingsJson) return;
+
+            const settings = JSON.parse(settingsJson);
+
+            if (settings.storeName) {
+                document.getElementById('storeName').textContent        = settings.storeName;
+                document.getElementById('storeNameInput').value         = settings.storeName;
+                const footerNameEl = document.getElementById('storeNameFooter');
+                if (footerNameEl) footerNameEl.textContent = settings.storeName;
+            }
+            if (settings.storeDescription) {
+                document.getElementById('storeDescription').textContent = settings.storeDescription;
+                document.getElementById('storeDescInput').value         = settings.storeDescription;
+            }
+            if (settings.whatsappNum) {
+                whatsappNum = settings.whatsappNum;
+                document.getElementById('whatsappNumber').value = whatsappNum;
+            }
+            if (settings.adminPassword) {
+                adminPassword = settings.adminPassword;
+            }
+            if (settings.logoUrl) {
+                document.getElementById('logoUrlInput').value = settings.logoUrl;
+                applyLogo(settings.logoUrl);
+            }
+            if (settings.faviconUrl) {
+                document.getElementById('faviconUrlInput').value = settings.faviconUrl;
+                applyFavicon(settings.faviconUrl);
+            }
+        } catch (err) {
+            console.warn('تعذّر تحميل إعدادات المتجر من التخزين المحلي', err);
+        }
+    }
+
+    function saveSettings() {
+        try {
+            const settings = {
+                storeName:        document.getElementById('storeNameInput').value,
+                storeDescription: document.getElementById('storeDescInput').value,
+                whatsappNum:      whatsappNum,
+                adminPassword:    adminPassword,
+                logoUrl:          document.getElementById('logoUrlInput').value,
+                faviconUrl:       document.getElementById('faviconUrlInput').value
+            };
+            localStorage.setItem('store_settings', JSON.stringify(settings));
+            return true;
+        } catch (err) {
+            alert('حدث خطأ أثناء حفظ الإعدادات: ' + err.message);
+            return false;
+        }
+    }
+
+    function previewMedia(event) {
+        const files = Array.from(event.target.files);
+        fileMedia = [];
+
+        files.forEach(file => {
+            const type = file.type.startsWith('video') ? 'video' : 'image';
+            const previewUrl = URL.createObjectURL(file);
+            fileMedia.push({ file, type, previewUrl });
+        });
+
+        rebuildPreview();
+    }
+
+    function addMediaUrl() {
+        const input = document.getElementById('mediaUrl');
+        const url = input.value.trim();
+        if (!url) return;
+
+        let type = 'image';
+        const lower = url.toLowerCase();
+
+        if (lower.includes('youtube.com') || lower.includes('youtu.be')) {
+            type = 'youtube';
+        } else if (lower.endsWith('.mp4') || lower.endsWith('.webm') || lower.endsWith('.mov')) {
+            type = 'video';
+        }
+
+        linkMedia.push({ type, data: url });
+        input.value = '';
+        rebuildPreview();
+    }
+
+    function switchMethod(method) {
+        const uploadMethod = document.getElementById('uploadMethod');
+        const linkMethod = document.getElementById('linkMethod');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const linkBtn = document.getElementById('linkBtn');
+
+        if (method === 'upload') {
+            uploadMethod.style.display = 'block';
+            linkMethod.style.display = 'none';
+
+            uploadBtn.classList.add('active');
+            uploadBtn.style.background = '#667eea';
+            uploadBtn.style.color = '#fff';
+
+            linkBtn.classList.remove('active');
+            linkBtn.style.background = '#fff';
+            linkBtn.style.color = '#667eea';
+        } else {
+            uploadMethod.style.display = 'none';
+            linkMethod.style.display = 'block';
+
+            linkBtn.classList.add('active');
+            linkBtn.style.background = '#667eea';
+            linkBtn.style.color = '#fff';
+
+            uploadBtn.classList.remove('active');
+            uploadBtn.style.background = '#fff';
+            uploadBtn.style.color = '#667eea';
+        }
+    }
+
+    function rebuildPreview() {
+        const previewGrid = document.getElementById('previewGrid');
+        const previewContainer = document.getElementById('previewContainer');
+        previewGrid.innerHTML = '';
+
+        const allMedia = [];
+
+        fileMedia.forEach((m, idx) => {
+            allMedia.push({
+                source: 'file',
+                index: idx,
+                type: m.type,
+                previewUrl: m.previewUrl
+            });
+        });
+
+        linkMedia.forEach((m, idx) => {
+            allMedia.push({
+                source: 'url',
+                index: idx,
+                type: m.type,
+                previewUrl: m.data
+            });
+        });
+
+        allMedia.forEach(media => {
+            const previewItem = document.createElement('div');
+            previewItem.className = 'preview-item';
+
+            if (media.type === 'image') {
+                previewItem.innerHTML = `
+                    <img src="${media.previewUrl}" alt="معاينة" loading="lazy">
+                    <button class="preview-remove" onclick="removeMediaItem('${media.source}', ${media.index})">×</button>
+                `;
+            } else if (media.type === 'video') {
+                previewItem.innerHTML = `
+                    <video><source src="${media.previewUrl}"></video>
+                    <button class="preview-remove" onclick="removeMediaItem('${media.source}', ${media.index})">×</button>
+                `;
+            } else {
+                previewItem.innerHTML = `
+                    <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;font-size:0.9em;">
+                        YouTube
+                    </div>
+                    <button class="preview-remove" onclick="removeMediaItem('${media.source}', ${media.index})">×</button>
+                `;
+            }
+
+            previewGrid.appendChild(previewItem);
+        });
+
+        previewContainer.style.display = allMedia.length ? 'block' : 'none';
+    }
+
+    // تحميل وعرض الوسائط الحالية للمنتج في وضع التعديل
+    function loadExistingMediaForEdit(product) {
+        existingMedia = Array.isArray(product.media)
+            ? product.media.map(m => ({
+                id:   m.id !== undefined ? m.id : null,
+                type: m.type,
+                data: m.data
+            }))
+            : [];
+        deletedExistingMedia = [];
+        renderExistingMedia();
+    }
+
+    function renderExistingMedia() {
+        const section = document.getElementById('existingMediaSection');
+        const grid    = document.getElementById('existingPreviewGrid');
+        if (!section || !grid) return;
+
+        grid.innerHTML = '';
+
+        if (!existingMedia.length) {
+            section.style.display = 'none';
+            return;
+        }
+
+        section.style.display = 'block';
+
+        existingMedia.forEach((m, idx) => {
+            const div = document.createElement('div');
+            div.className = 'preview-item';
+
+            if (m.type === 'image') {
+                div.innerHTML = `
+                    <img src="${m.data}" alt="وسيط حالي" loading="lazy">
+                    <button class="preview-remove" onclick="removeExistingMedia(${idx})">×</button>
+                `;
+            } else if (m.type === 'video') {
+                div.innerHTML = `
+                    <video><source src="${m.data}"></video>
+                    <button class="preview-remove" onclick="removeExistingMedia(${idx})">×</button>
+                `;
+            } else {
+                div.innerHTML = `
+                    <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;font-size:0.9em;">
+                        ${m.type || 'وسيط'}
+                    </div>
+                    <button class="preview-remove" onclick="removeExistingMedia(${idx})">×</button>
+                `;
+            }
+
+            grid.appendChild(div);
+        });
+    }
+
+    function removeExistingMedia(index) {
+        const item = existingMedia[index];
+        if (!item) return;
+
+        deletedExistingMedia.push({
+            id:   item.id || null,
+            data: item.data,
+            type: item.type
+        });
+
+        existingMedia.splice(index, 1);
+        renderExistingMedia();
+    }
+
+    function removeAllExistingMedia() {
+        if (!existingMedia.length) return;
+
+        existingMedia.forEach(item => {
+            deletedExistingMedia.push({
+                id:   item.id || null,
+                data: item.data,
+                type: item.type
+            });
+        });
+
+        existingMedia = [];
+        renderExistingMedia();
+    }
+
+    function removeMediaItem(source, index) {
+        if (source === 'file') {
+            fileMedia.splice(index, 1);
+        } else {
+            linkMedia.splice(index, 1);
+        }
+        rebuildPreview();
+    }
+
+    function removeMedia() {
+        fileMedia = [];
+        linkMedia = [];
+        const input = document.getElementById('productMedia');
+        if (input) input.value = '';
+        rebuildPreview();
+    }
+
+    function showAdminLogin() {
+        document.getElementById('adminLogin').style.display = 'block';
+    }
+
+    function hideAdminLogin() {
+        document.getElementById('adminLogin').style.display = 'none';
+        document.getElementById('adminPassword').value = '';
+    }
+
+    function checkAdmin() {
+        const inputPassword = document.getElementById('adminPassword').value;
+        if (inputPassword === adminPassword) {
+            isAdmin = true;
+            document.getElementById('adminLogin').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'block';
+            document.getElementById('adminProductsPanel').style.display = 'block';
+            document.getElementById('adminStatsPanel').style.display = 'block';
+            document.getElementById('adminVisitorsPanel').style.display = 'block';   // إظهار لوحة الزوار
+            document.getElementById('adminSubscribersPanel').style.display = 'block'; // إظهار لوحة المشتركين
+            document.getElementById('addProductBtn').classList.add('show');
+
+            const btn = document.getElementById('adminToggleBtn');
+            btn.textContent = '🚪 تسجيل خروج';
+            btn.classList.add('logout-btn');
+            btn.onclick = logout;
+
+            renderAdminProductsList();
+            renderStats();
+            renderProducts();
+            loadVisitorStats();  // تحميل إحصائيات الزوار للمدير
+            loadSubscribers();   // تحميل قائمة المشتركين
+
+            alert('مرحباً بك أيها المدير! ✅');
+        } else {
+            alert('كلمة المرور غير صحيحة ❌');
+        }
+    }
+
+    function logout() {
+        isAdmin = false;
+        document.getElementById('adminPanel').style.display = 'none';
+        document.getElementById('adminProductsPanel').style.display = 'none';
+        document.getElementById('adminStatsPanel').style.display = 'none';
+        document.getElementById('adminVisitorsPanel').style.display = 'none';
+        document.getElementById('adminSubscribersPanel').style.display = 'none';
+        document.getElementById('addProductBtn').classList.remove('show');
+
+        const btn = document.getElementById('adminToggleBtn');
+        btn.textContent = '🔐 دخول المدير';
+        btn.classList.remove('logout-btn');
+        btn.onclick = showAdminLogin;
+
+        const topStats = document.getElementById('adminTopStats');
+        if (topStats) {
+            topStats.style.display = 'none';
+            topStats.innerHTML = '';
+        }
+
+        document.getElementById('adminPassword').value = '';
+        closeModal();
+    }
+
+    async function updateSettings() {
+        const storeName  = document.getElementById('storeNameInput').value.trim();
+        const storeDesc  = document.getElementById('storeDescInput').value.trim();
+        whatsappNum      = document.getElementById('whatsappNumber').value.trim();
+        const newPassword = document.getElementById('newAdminPassword').value;
+        const logoUrl    = document.getElementById('logoUrlInput').value.trim();
+        const faviconUrl = document.getElementById('faviconUrlInput').value.trim();
+
+        if (!storeName) {
+            alert('يرجى إدخال اسم المتجر');
+            return;
+        }
+
+        if (newPassword) {
+            adminPassword = newPassword;
+        }
+
+        document.getElementById('storeName').textContent        = storeName;
+        const footerNameEl = document.getElementById('storeNameFooter');
+        if (footerNameEl) footerNameEl.textContent = storeName;
+
+        document.getElementById('storeDescription').textContent = storeDesc;
+
+        // تطبيق الشعار والفافايكون مباشرة
+        applyLogo(logoUrl);
+        applyFavicon(faviconUrl);
+
+        const ok = await saveSettingsToServer({
+            storeName:        storeName,
+            storeDescription: storeDesc,
+            whatsappNum:      whatsappNum,
+            adminPassword:    adminPassword,
+            logoUrl:          logoUrl,
+            faviconUrl:       faviconUrl
+        });
+
+        if (ok) {
+            const saved = saveSettings();
+            if (saved) {
+                alert('تم حفظ الإعدادات بنجاح! ✅');
+            }
+            document.getElementById('newAdminPassword').value = '';
+        }
+    }
+
+    function openAddModal() {
+        editMode = false;
+        editingProductId = null;
+        document.getElementById('productModalTitle').textContent = 'إضافة منتج جديد';
+        document.getElementById('productModalHint').textContent =
+            'أضف بيانات المنتج والوسائط، وسيظهر فوراً في صفحة المتجر لكل الزوار.';
+        document.getElementById('productModalSaveLabel').textContent = '✅ إضافة المنتج';
+        clearForm();
+        document.getElementById('productHidden').checked = false;
+        document.getElementById('productOffer').checked = false;
+        document.getElementById('productInternalNote').value = '';
+
+        // لا توجد وسائط حالية في وضع الإضافة
+        existingMedia = [];
+        deletedExistingMedia = [];
+        const existingSection = document.getElementById('existingMediaSection');
+        if (existingSection) {
+            existingSection.style.display = 'none';
+            const grid = document.getElementById('existingPreviewGrid');
+            if (grid) grid.innerHTML = '';
+        }
+
+        document.getElementById('productModal').style.display = 'block';
+    }
+
+    function startEditProduct(id) {
+        if (!isAdmin) {
+            alert('يجب تسجيل الدخول كمدير أولاً');
+            return;
+        }
+        const product = products.find(p => p.id === id);
+        if (!product) return;
+
+        editMode = true;
+        editingProductId = id;
+
+        document.getElementById('productModalTitle').textContent = 'تعديل المنتج';
+        document.getElementById('productModalHint').textContent =
+            'يمكنك تعديل اسم المنتج والقسم والسعر والوصف، ويمكنك إخفاؤه أو تمييزه كعرض، وحذف أو إضافة وسائط للمنتج.';
+        document.getElementById('productModalSaveLabel').textContent = '💾 حفظ التعديلات';
+
+        document.getElementById('productName').value = product.name;
+        document.getElementById('productCategory').value = product.category;
+        document.getElementById('productPrice').value = product.price;
+        document.getElementById('productDesc').value = product.description;
+        document.getElementById('productHidden').checked = !!product.hidden;
+        document.getElementById('productOffer').checked = !!product.offer;
+        document.getElementById('productInternalNote').value = product.internalNote || '';
+
+        // تفريغ الوسائط الجديدة
+        removeMedia();
+
+        // تحميل الوسائط الحالية للمنتج في المودال
+        loadExistingMediaForEdit(product);
+
+        document.getElementById('productModal').style.display = 'block';
+    }
+
+    function closeModal() {
+        document.getElementById('productModal').style.display = 'none';
+        clearForm();
+        editMode = false;
+        editingProductId = null;
+    }
+
+    function clearForm() {
+        document.getElementById('productName').value = '';
+        document.getElementById('productCategory').value = '';
+        document.getElementById('productDesc').value = '';
+        document.getElementById('productPrice').value = '';
+        document.getElementById('productHidden').checked = false;
+        document.getElementById('productOffer').checked = false;
+        document.getElementById('productInternalNote').value = '';
+        removeMedia();
+
+        existingMedia = [];
+        deletedExistingMedia = [];
+        const existingSection = document.getElementById('existingMediaSection');
+        if (existingSection) {
+            existingSection.style.display = 'none';
+            const grid = document.getElementById('existingPreviewGrid');
+            if (grid) grid.innerHTML = '';
+        }
+    }
+
+    async function saveProduct() {
+        if (!isAdmin) {
+            alert('يجب تسجيل الدخول كمدير أولاً');
+            return;
+        }
+        if (editMode) {
+            await updateProduct();
+        } else {
+            await createProduct();
+        }
+    }
+
+    async function createProduct() {
+        const name = document.getElementById('productName').value.trim();
+        const category = document.getElementById('productCategory').value.trim();
+        const description = document.getElementById('productDesc').value.trim();
+        const price = document.getElementById('productPrice').value.trim();
+        const hiddenFlag = document.getElementById('productHidden').checked ? '1' : '0';
+        const offerFlag = document.getElementById('productOffer').checked ? '1' : '0';
+        const internalNote = document.getElementById('productInternalNote').value.trim();
+
+        if (!name || !category || !price) {
+            alert('يرجى ملء جميع الحقول المطلوبة');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('name', name);
+        formData.append('category', category);
+        formData.append('description', description);
+        formData.append('price', price);
+        formData.append('hidden', hiddenFlag);
+        formData.append('offer', offerFlag);
+        formData.append('internal_note', internalNote);
+
+        fileMedia.forEach(m => {
+            formData.append('mediaFiles[]', m.file);
+        });
+
+        formData.append('mediaLinks', JSON.stringify(linkMedia));
+
+        try {
+            const res = await fetch('products_api.php?action=create', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await res.json();
+
+            if (!data.success) {
+                alert(data.message || 'فشل حفظ المنتج في الخادم');
+                return;
+            }
+
+            const p = data.product;
+            const newProduct = {
+                id: parseInt(p.id),
+                name: p.name,
+                category: p.category,
+                description: p.description || '',
+                price: p.price || '',
+                media: Array.isArray(p.media)
+                    ? p.media.map(m => ({
+                        id: m.id !== undefined ? m.id : null,
+                        type: m.type,
+                        data: m.data
+                      }))
+                    : [],
+                currentIndex: 0,
+                createdAt: p.created_at || p.createdAt || new Date().toISOString(),
+                hidden: hiddenFlag === '1',
+                offer: offerFlag === '1',
+                views: (typeof p.views !== 'undefined')
+                    ? parseInt(p.views)
+                    : (typeof p.views_count !== 'undefined' ? parseInt(p.views_count) : 0),
+                internalNote: p.internal_note || internalNote || ''
+            };
+
+            products.unshift(newProduct);
+            categories.add(newProduct.category);
+
+            alert('تم إضافة المنتج وحفظ الوسائط في الخادم بنجاح! ✅');
+            updateCategories();
+            currentPage = 1;
+            renderProducts();
+            renderAdminProductsList();
+            renderStats();
+            closeModal();
+        } catch (err) {
+            console.error('Error while saving product', err);
+            alert('حدث خطأ أثناء حفظ المنتج في الخادم');
+        }
+    }
+
+    async function updateProduct() {
+        if (!editingProductId) return;
+
+        const name = document.getElementById('productName').value.trim();
+        const category = document.getElementById('productCategory').value.trim();
+        const description = document.getElementById('productDesc').value.trim();
+        const price = document.getElementById('productPrice').value.trim();
+        const hiddenFlag = document.getElementById('productHidden').checked ? '1' : '0';
+        const offerFlag = document.getElementById('productOffer').checked ? '1' : '0';
+        const internalNote = document.getElementById('productInternalNote').value.trim();
+
+        if (!name || !category || !price) {
+            alert('يرجى ملء جميع الحقول المطلوبة');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('id', editingProductId);
+        formData.append('name', name);
+        formData.append('category', category);
+        formData.append('description', description);
+        formData.append('price', price);
+        formData.append('hidden', hiddenFlag);
+        formData.append('offer', offerFlag);
+        formData.append('internal_note', internalNote);
+
+        fileMedia.forEach(m => {
+            formData.append('mediaFiles[]', m.file);
+        });
+        formData.append('mediaLinks', JSON.stringify(linkMedia));
+
+        // إرسال قائمة الوسائط الحالية التي تم حذفها أثناء التعديل
+        formData.append('deletedMedia', JSON.stringify(deletedExistingMedia));
+
+        try {
+            const res = await fetch('products_api.php?action=update', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await res.json();
+
+            if (!data.success) {
+                alert(data.message || 'فشل تعديل المنتج في الخادم');
+                return;
+            }
+
+            const p = data.product;
+            const updatedProduct = {
+                id: parseInt(p.id),
+                name: p.name,
+                category: p.category,
+                description: p.description || '',
+                price: p.price || '',
+                media: Array.isArray(p.media)
+                    ? p.media.map(m => ({
+                        id: m.id !== undefined ? m.id : null,
+                        type: m.type,
+                        data: m.data
+                      }))
+                    : [],
+                currentIndex: 0,
+                createdAt: p.created_at || p.createdAt || new Date().toISOString(),
+                hidden: hiddenFlag === '1',
+                offer: offerFlag === '1',
+                views: (typeof p.views !== 'undefined')
+                    ? parseInt(p.views)
+                    : (typeof p.views_count !== 'undefined' ? parseInt(p.views_count) : 0),
+                internalNote: p.internal_note || internalNote || ''
+            };
+
+            const idx = products.findIndex(pr => pr.id === editingProductId);
+            if (idx !== -1) {
+                products[idx] = updatedProduct;
+            }
+
+            alert('تم حفظ التعديلات بنجاح ✅');
+            updateCategories();
+            renderProducts();
+            renderAdminProductsList();
+            renderStats();
+            closeModal();
+        } catch (err) {
+            console.error('Error while updating product', err);
+            alert('حدث خطأ أثناء تعديل المنتج في الخادم');
+        }
+    }
+
+    async function deleteProduct(id) {
+        if (!isAdmin) {
+            alert('يجب تسجيل الدخول كمدير أولاً');
+            return;
+        }
+
+        if (!confirm('هل أنت متأكد من حذف هذا المنتج؟ سيتم حذف جميع صوره/فيديوهاته أيضاً.')) {
+            return;
+        }
+
+        const formData = new URLSearchParams();
+        formData.append('id', id);
+
+        try {
+            const res = await fetch('products_api.php?action=delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                body: formData.toString()
+            });
+
+            const data = await res.json();
+            if (!data.success) {
+                alert(data.message || 'فشل حذف المنتج');
+                return;
+            }
+
+            products = products.filter(p => p.id !== id);
+
+            alert('تم حذف المنتج بنجاح 🗑');
+            updateCategories();
+
+            const filtered = getFilteredProducts();
+            const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            renderProducts();
+            renderAdminProductsList();
+            renderStats();
+        } catch (err) {
+            console.error('Error deleting product', err);
+            alert('حدث خطأ أثناء حذف المنتج من الخادم');
+        }
+    }
+
+    function slideGallery(productId, direction) {
+        const product = products.find(p => p.id === productId);
+        if (!product || !product.media || product.media.length <= 1) return;
+
+        if (product.currentIndex == null) product.currentIndex = 0;
+        product.currentIndex += direction;
+
+        if (product.currentIndex < 0) product.currentIndex = product.media.length - 1;
+        if (product.currentIndex >= product.media.length) product.currentIndex = 0;
+
+        renderProducts();
+    }
+
+    function goToSlide(productId, idx) {
+        const product = products.find(p => p.id === productId);
+        if (!product || !product.media) return;
+        if (idx < 0 || idx >= product.media.length) return;
+
+        product.currentIndex = idx;
+        renderProducts();
+    }
+
+    function thumbClick(productId, idx) {
+        goToSlide(productId, idx);
+        openLightbox(productId, idx);
+    }
+
+    function openLightbox(productId, mediaIndex = 0) {
+        const product = products.find(p => p.id === productId);
+        if (!product || !product.media || product.media.length === 0) return;
+
+        lightboxMedia = product.media;
+        lightboxIndex = mediaIndex;
+        updateLightboxContent();
+        document.getElementById('lightbox').style.display = 'flex';
+    }
+
+    function closeLightbox() {
+        document.getElementById('lightbox').style.display = 'none';
+    }
+
+    function lightboxPrev() {
+        lightboxIndex--;
+        if (lightboxIndex < 0) lightboxIndex = lightboxMedia.length - 1;
+        updateLightboxContent();
+    }
+
+    function lightboxNext() {
+        lightboxIndex++;
+        if (lightboxIndex >= lightboxMedia.length) lightboxIndex = 0;
+        updateLightboxContent();
+    }
+
+    function updateLightboxContent() {
+        const content = document.getElementById('lightboxContent');
+        const media = lightboxMedia[lightboxIndex];
+
+        if (media.type === 'youtube') {
+            let videoId = '';
+            const url = media.data;
+            if (url.includes('youtu.be/')) {
+                videoId = url.split('youtu.be/')[1].split('?')[0];
+            } else if (url.includes('youtube.com')) {
+                videoId = url.split('v=')[1]?.split('&')[0];
+            }
+            content.innerHTML = `<iframe width="100%" height="600px" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allowfullscreen></iframe>`;
+        } else if (media.type === 'video') {
+            content.innerHTML = `<video controls autoplay style="max-width: 100%; max-height: 90vh;"><source src="${media.data}"></video>`;
+        } else {
+            content.innerHTML = `<img src="${media.data}" alt="عرض مكبر" loading="lazy">`;
+        }
+    }
+
+    function updateCategories() {
+        const categoriesDiv = document.getElementById('categories');
+        if (!categoriesDiv) return;
+
+        // المنتجات المرئية بحسب صلاحية المدير / الزائر
+        const baseList = isAdmin ? products : products.filter(p => !p.hidden);
+
+        // جميع الأقسام الموجودة
+        const allCatsSet = new Set();
+        baseList.forEach(p => {
+            if (p.category) {
+                allCatsSet.add(p.category);
+            }
+        });
+
+        // المنتجات المطابقة للفلاتر الحالية مع تجاهل فلتر القسم (نستخدم override = 'الكل')
+        const filteredForCounts = getFilteredProducts('الكل');
+        const totalCount = filteredForCounts.length;
+
+        // عدّ المنتجات لكل قسم ضمن الفلاتر
+        const countsMap = {};
+        filteredForCounts.forEach(p => {
+            const cat = p.category || 'بدون قسم';
+            countsMap[cat] = (countsMap[cat] || 0) + 1;
+        });
+
+        // زر "الكل"
+        let html = `
+            <button class="category-btn ${currentFilter === 'الكل' ? 'active' : ''}"
+                    onclick="filterProducts('الكل', event)">
+                الكل (${totalCount})
+            </button>
+        `;
+
+        // بقية الأقسام + الأعداد
+        allCatsSet.forEach(cat => {
+            const safeCat = cat.replace(/'/g, "\\'");
+            const catCount = countsMap[cat] || 0;
+            html += `
+                <button class="category-btn ${currentFilter === cat ? 'active' : ''}"
+                        onclick="filterProducts('${safeCat}', event)">
+                    ${cat} (${catCount})
+                </button>
+            `;
+        });
+
+        categoriesDiv.innerHTML = html;
+    }
+
+    function filterProducts(category, evt) {
+        currentFilter = category;
+
+        const buttons = document.querySelectorAll('.category-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        if (evt && evt.target) evt.target.classList.add('active');
+
+        // تسجيل زيارة للقسم في قاعدة البيانات (لإحصائية "أكثر الأقسام زيارة")
+        if (category && category !== 'الكل') {
+            logCategoryView(category);
+        }
+
+        currentPage = 1;
+        updateCategories();
+        renderProducts();
+    }
+
+    function extractPriceNumber(priceStr) {
+        if (!priceStr) return NaN;
+        const numeric = String(priceStr).replace(/[^0-9\.]/g, '');
+        return numeric ? parseFloat(numeric) : NaN;
+    }
+
+    function getProductDate(p) {
+        const raw = p.createdAt || p.created_at;
+        if (!raw) return null;
+        let dt;
+        if (typeof raw === 'string') {
+            const normalized = raw.includes('T') ? raw : raw.replace(' ', 'T');
+            dt = new Date(normalized);
+        } else {
+            dt = new Date(raw);
+        }
+        if (isNaN(dt)) return null;
+        return dt;
+    }
+
+    // تحديد ما إذا كان المنتج جديداً (أقل من 7 أيام)
+    function isProductNew(p) {
+        const dt = getProductDate(p);
+        if (!dt) return false;
+        const now = new Date();
+        const diffMs = now - dt;
+        const diffDays = diffMs / (1000 * 60 * 60 * 24);
+        return diffDays < 7;
+    }
+
+    function applyFilters() {
+        searchQuery = document.getElementById('searchText').value.trim().toLowerCase();
+        minPriceFilter = document.getElementById('minPrice').value.trim();
+        maxPriceFilter = document.getElementById('maxPrice').value.trim();
+        sortByFilter = document.getElementById('sortBy').value;
+        mediaTypeFilter = document.getElementById('mediaType').value;
+        mediaCountFilter = document.getElementById('mediaCount').value;
+        mediaComboFilter = document.getElementById('mediaCombo').value;
+
+        currentPage = 1;
+        updateCategories();
+        renderProducts();
+    }
+
+    function resetFilters() {
+        searchQuery = '';
+        minPriceFilter = '';
+        maxPriceFilter = '';
+        sortByFilter = 'default';
+        mediaTypeFilter = 'all';
+        mediaCountFilter = 'all';
+        mediaComboFilter = 'all';
+
+        document.getElementById('searchText').value = '';
+        document.getElementById('minPrice').value = '';
+        document.getElementById('maxPrice').value = '';
+        document.getElementById('sortBy').value = 'default';
+        document.getElementById('mediaType').value = 'all';
+        document.getElementById('mediaCount').value = 'all';
+        document.getElementById('mediaCombo').value = 'all';
+
+        currentPage = 1;
+        updateCategories();
+        renderProducts();
+    }
+
+    function getFilteredProducts(categoryOverride = null) {
+        // 1) نقطة البداية: كل المنتجات
+        let result = [...products];
+
+        // 2) إخفاء المنتجات المخفية عن الزائر (المدير يشوف الكل)
+        if (!isAdmin) {
+            result = result.filter(p => !p.hidden);
+        }
+
+        // 3) فلتر القسم
+        const usedCategory = (typeof categoryOverride === 'string')
+            ? categoryOverride
+            : currentFilter;
+
+        if (usedCategory !== 'الكل') {
+            result = result.filter(p => p.category === usedCategory);
+        }
+
+        // 4) البحث النصي
+        if (searchQuery) {
+            result = result.filter(p => {
+                const text = (
+                    (p.name || '') + ' ' +
+                    (p.description || '') + ' ' +
+                    (p.category || '')
+                ).toLowerCase();
+                return text.includes(searchQuery);
+            });
+        }
+
+        // 5) فلتر السعر
+        const minVal = parseFloat(minPriceFilter);
+        const maxVal = parseFloat(maxPriceFilter);
+
+        if (!isNaN(minVal)) {
+            result = result.filter(p => {
+                const priceNum = extractPriceNumber(p.price);
+                return !isNaN(priceNum) && priceNum >= minVal;
+            });
+        }
+
+        if (!isNaN(maxVal)) {
+            result = result.filter(p => {
+                const priceNum = extractPriceNumber(p.price);
+                return !isNaN(priceNum) && priceNum <= maxVal;
+            });
+        }
+
+        // 6) فلتر نوع الوسائط
+        result = result.filter(p => {
+            const hasMedia = Array.isArray(p.media) && p.media.length > 0;
+            if (mediaTypeFilter === 'all') return true;
+            if (mediaTypeFilter === 'withMedia') return hasMedia;
+            if (mediaTypeFilter === 'noMedia') return !hasMedia;
+            
+            if (!hasMedia) return false;
+
+            if (mediaTypeFilter === 'imagesOnly') {
+                return p.media.every(m => m.type === 'image');
+            }
+            if (mediaTypeFilter === 'withVideo') {
+                return p.media.some(m => m.type === 'video' || m.type === 'youtube');
+            }
+            return true;
+        });
+
+        // 7) فلتر عدد الوسائط
+        result = result.filter(p => {
+            const count = Array.isArray(p.media) ? p.media.length : 0;
+            if (mediaCountFilter === 'all') return true;
+            if (mediaCountFilter === '1plus') return count >= 1;
+            if (mediaCountFilter === '2plus') return count >= 2;
+            if (mediaCountFilter === '3plus') return count >= 3;
+            return true;
+        });
+
+        // 8) فلتر نوع + عدد الوسائط
+        result = result.filter(p => {
+            if (mediaComboFilter === 'all') return true;
+            const hasMedia = Array.isArray(p.media) && p.media.length > 0;
+            if (!hasMedia) return false;
+            const count = p.media.length;
+            const hasVideo = p.media.some(m => m.type === 'video' || m.type === 'youtube');
+            const allImages = p.media.every(m => m.type === 'image');
+
+            switch (mediaComboFilter) {
+                case 'images2plus':
+                    return allImages && count >= 2;
+                case 'images3plus':
+                    return allImages && count >= 3;
+                case 'videos1plus':
+                    return hasVideo && count >= 1;
+                case 'videos2plus':
+                    return hasVideo && count >= 2;
+                default:
+                    return true;
+            }
+        });
+
+        // 9) الترتيب
+        if (sortByFilter === 'priceAsc' || sortByFilter === 'priceDesc') {
+            result.sort((a, b) => {
+                const pa = extractPriceNumber(a.price);
+                const pb = extractPriceNumber(b.price);
+                if (isNaN(pa) && isNaN(pb)) return 0;
+                if (isNaN(pa)) return 1;
+                if (isNaN(pb)) return -1;
+                return sortByFilter === 'priceAsc' ? pa - pb : pb - pa;
+            });
+        } else if (sortByFilter === 'newest' || sortByFilter === 'oldest') {
+            result.sort((a, b) => {
+                const da = getProductDate(a);
+                const db = getProductDate(b);
+                if (!da && !db) return 0;
+                if (!da) return 1;
+                if (!db) return -1;
+                return sortByFilter === 'newest'
+                    ? db - da
+                    : da - db;
+            });
+        }
+
+        return result;
+    }
+
+    // دالة تبني رابط صفحة المنتج النظيف: product.php?id=15&slug=اسم-المنتج
+    function getProductPageUrl(product) {
+        const base = window.location.href.split('?')[0].split('#')[0];
+        const dir = base.replace(/[^\/]*$/, ''); // إزالة اسم الملف (index.html أو غيره)
+        const slugBase = (product.name || '').trim().replace(/\s+/g, '-');
+        const slug = encodeURIComponent(slugBase || 'product');
+        return dir + 'product.php?id=' + product.id + '&slug=' + slug;
+    }
+
+    // انتقال إلى صفحة المنتج + تسجيل الزيارة
+    function viewProduct(id) {
+        const product = products.find(p => p.id === id);
+        if (!product) return;
+
+        // زيادة العداد محلياً (للتحديث الفوري في الكروت للمدير)
+        if (typeof product.views === 'number' && !isNaN(product.views)) {
+            product.views += 1;
+        } else {
+            product.views = 1;
+        }
+
+        // تسجيل الزيارة في قاعدة البيانات
+        trackProductView(id);
+
+        const url = getProductPageUrl(product);
+        window.location.href = url;
+    }
+
+    // لوحة إحصائيات سريعة تظهر فوق المنتجات للمدير فقط
+    function renderAdminTopStats(filteredProducts, totalPages) {
+        const panel = document.getElementById('adminTopStats');
+        if (!panel) return;
+
+        // إذا لم يكن المدير مسجلاً دخوله نخفي اللوحة
+        if (!isAdmin) {
+            panel.style.display = 'none';
+            panel.innerHTML = '';
+            return;
+        }
+
+        const totalAll = products.length;
+        const totalFiltered = filteredProducts.length;
+        const hiddenCount = products.filter(p => p.hidden).length;
+
+        let startItem = 0;
+        let endItem = 0;
+        if (totalFiltered > 0) {
+            startItem = (currentPage - 1) * itemsPerPage + 1;
+            endItem = Math.min(currentPage * itemsPerPage, totalFiltered);
+        }
+
+        // حساب الفلاتر المفعّلة
+        const activeFilters = [];
+        if (currentFilter !== 'الكل') activeFilters.push('القسم');
+        if (searchQuery) activeFilters.push('بحث نصي');
+        if (minPriceFilter) activeFilters.push('حد أدنى للسعر');
+        if (maxPriceFilter) activeFilters.push('حد أعلى للسعر');
+        if (sortByFilter !== 'default') activeFilters.push('ترتيب');
+        if (mediaTypeFilter !== 'all') activeFilters.push('نوع الوسائط');
+        if (mediaCountFilter !== 'all') activeFilters.push('عدد الوسائط');
+        if (mediaComboFilter !== 'all') activeFilters.push('نوع + عدد الوسائط');
+
+        const filtersText = activeFilters.length
+            ? `${activeFilters.length} فلتر مفعّل (${activeFilters.join('، ')})`
+            : 'لا توجد فلاتر مفعّلة حاليًا';
+
+        const pageLabel = totalFiltered > 0 && totalPages
+            ? `${currentPage} / ${totalPages}`
+            : '—';
+
+        const headerInfo = totalFiltered > 0
+            ? `عرض ${startItem}–${endItem} من ${totalFiltered} نتيجة مطابقة`
+            : 'لا توجد نتائج مطابقة للفلاتر الحالية';
+
+        panel.style.display = 'block';
+        panel.innerHTML = `
+            <div class="admin-top-stats-header">
+                <span>لوحة إحصائيات سريعة (للمدير)</span>
+                <span class="admin-top-stats-small">${headerInfo}</span>
+            </div>
+            <div class="admin-top-stats-grid">
+                <div class="admin-top-card">
+                    <div class="admin-top-label">إجمالي المنتجات</div>
+                    <div class="admin-top-value">${totalAll}</div>
+                </div>
+                <div class="admin-top-card">
+                    <div class="admin-top-label">مطابقة للفلاتر</div>
+                    <div class="admin-top-value">${totalFiltered}</div>
+                </div>
+                <div class="admin-top-card">
+                    <div class="admin-top-label">منتجات مخفية</div>
+                    <div class="admin-top-value">${hiddenCount}</div>
+                </div>
+                <div class="admin-top-card">
+                    <div class="admin-top-label">الصفحة الحالية</div>
+                    <div class="admin-top-value">${pageLabel}</div>
+                </div>
+            </div>
+            <div class="admin-top-filters">${filtersText}</div>
+        `;
+    }
+
+    // رسم المنتجات مع دعم الصفحات + زر "عرض التفاصيل"
+    function renderProducts() {
+        const grid = document.getElementById('productsGrid');
+        const pagination = document.getElementById('paginationControls');
+
+        const filteredProducts = getFilteredProducts();
+        const totalItems = filteredProducts.length;
+        const totalPages = totalItems ? Math.max(1, Math.ceil(totalItems / itemsPerPage)) : 0;
+
+        // لوحة الإحصائيات للمدير فوق المنتجات
+        renderAdminTopStats(filteredProducts, totalPages);
+
+        if (!totalItems) {
+            grid.innerHTML =
+                '<p style="text-align: center; color: white; font-size: 1.2em; grid-column: 1/-1;">لا توجد منتجات مطابقة للفلاتر الحالية</p>';
+            if (pagination) pagination.innerHTML = '';
+            return;
+        }
+
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const pageItems = filteredProducts.slice(startIndex, startIndex + itemsPerPage);
+
+        grid.innerHTML = pageItems
+            .map(product => {
+                let mediaContent = '';
+
+                if (product.media && product.media.length > 0) {
+                    if (product.currentIndex == null) product.currentIndex = 0;
+                    if (product.currentIndex < 0) product.currentIndex = 0;
+                    if (product.currentIndex >= product.media.length) product.currentIndex = product.media.length - 1;
+
+                    const currentIdx = product.currentIndex;
+                    const currentItem = product.media[currentIdx];
+
+                    let mainHtml = '';
+
+                    if (currentItem.type === 'youtube') {
+                        let videoId = '';
+                        const url = currentItem.data;
+                        if (url.includes('youtu.be/')) {
+                            videoId = url.split('youtu.be/')[1].split('?')[0];
+                        } else if (url.includes('youtube.com')) {
+                            videoId = url.split('v=')[1]?.split('&')[0];
+                        }
+                        mainHtml = `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allowfullscreen></iframe>`;
+                    } else if (currentItem.type === 'video') {
+                        mainHtml = `<video><source src="${currentItem.data}"></video>`;
+                    } else {
+                        mainHtml = `<img src="${currentItem.data}" alt="${product.name}" loading="lazy" onerror="this.parentElement.innerHTML='<div style=&quot;display:flex;align-items:center;justify-content:center;height:100%;background:#f0f0f0;color:#999;&quot;>❌ فشل تحميل الصورة</div>'">`;
+                    }
+
+                    const dots = product.media
+                        .map(
+                            (_, idx) =>
+                                `<div class="gallery-dot ${idx === currentIdx ? 'active' : ''}" onclick="event.stopPropagation(); goToSlide(${product.id}, ${idx})"></div>`
+                        )
+                        .join('');
+
+                    const thumbs = product.media
+                        .map((item, idx) => {
+                            const isActive = idx === currentIdx;
+
+                            if (item.type === 'image') {
+                                return `
+                                    <div class="gallery-thumb ${isActive ? 'active' : ''}"
+                                         onclick="event.stopPropagation(); thumbClick(${product.id}, ${idx});">
+                                        <img src="${item.data}" alt="" loading="lazy">
+                                    </div>`;
+                            } else if (item.type === 'video') {
+                                return `
+                                    <div class="gallery-thumb ${isActive ? 'active' : ''}"
+                                         onclick="event.stopPropagation(); thumbClick(${product.id}, ${idx});">
+                                        <div class="gallery-thumb-icon">🎬</div>
+                                    </div>`;
+                            } else {
+                                return `
+                                    <div class="gallery-thumb ${isActive ? 'active' : ''}"
+                                         onclick="event.stopPropagation(); thumbClick(${product.id}, ${idx});">
+                                        <div class="gallery-thumb-icon">▶️</div>
+                                    </div>`;
+                            }
+                        })
+                        .join('');
+
+                    mediaContent = `
+                        <div class="gallery-container">
+                            <div class="gallery-item" onclick="openLightbox(${product.id}, ${currentIdx})">
+                                ${mainHtml}
+                            </div>
+                            ${
+                                product.media.length > 1
+                                    ? `
+                                <button class="gallery-nav prev" onclick="event.stopPropagation(); slideGallery(${product.id}, -1)">‹</button>
+                                <button class="gallery-nav next" onclick="event.stopPropagation(); slideGallery(${product.id}, 1)">›</button>
+                                <div class="gallery-dots">${dots}</div>`
+                                    : ''
+                            }
+                        </div>
+                        <div class="gallery-thumbs">
+                            ${thumbs}
+                        </div>
+                    `;
+                } else {
+                    mediaContent = `<div class="placeholder">📦</div>`;
+                }
+
+                return `
+                    <div class="product-card" id="product-${product.id}">
+                        <div class="product-image">
+                            ${isProductNew(product) ? '<div class="badge-new">جديد</div>' : ''}
+                            ${product.offer ? '<div class="badge-offer">عرض</div>' : ''}
+                            ${mediaContent}
+                        </div>
+                        <div class="product-info">
+                            <div class="product-category">${product.category}</div>
+                            <div class="product-name">${product.name}</div>
+                            <div class="product-description">${product.description}</div>
+                            <div class="product-price">${product.price}</div>
+                            ${
+                                isAdmin
+                                    ? '<div class="product-views-admin" style="font-size:0.8em;color:#a0aec0;margin-top:4px;">👁 ' +
+                                      ((typeof product.views === 'number' && !isNaN(product.views)) ? product.views : 0) +
+                                      ' زيارة</div>'
+                                    : ''
+                            }
+                            <div class="product-actions">
+                                <button class="whatsapp-btn" onclick="contactWhatsApp(${product.id}, '${product.name.replace(/'/g, "\\'")}')">
+                                    <span>💬</span>
+                                    <span>تواصل عبر واتساب</span>
+                                </button>
+                                <button class="cart-btn" onclick="addToCart(${product.id})">
+                                    <span>➕</span>
+                                    <span>إضافة للسلة</span>
+                                </button>
+                                <button class="share-btn" onclick="viewProduct(${product.id})">
+                                    <span>🔎</span>
+                                    <span>عرض التفاصيل</span>
+                                </button>
+                                <button class="share-btn" onclick="shareProduct(${product.id})">
+                                    <span>🔗</span>
+                                    <span>مشاركة</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+            })
+            .join('');
+
+        renderPagination(totalPages, totalItems);
+    }
+
+    function renderPagination(totalPages, totalItems) {
+        const container = document.getElementById('paginationControls');
+        if (!container) return;
+
+        if (totalPages <= 1) {
+            container.innerHTML = '';
+            return;
+        }
+
+        let html = '';
+
+        html += `<button onclick="prevPage()" ${currentPage === 1 ? 'disabled' : ''}>السابق</button>`;
+
+        const maxButtons = 5;
+        let start = Math.max(1, currentPage - 2);
+        let end = Math.min(totalPages, start + maxButtons - 1);
+        if (end - start < maxButtons - 1) {
+            start = Math.max(1, end - maxButtons + 1);
+        }
+
+        if (start > 1) {
+            html += `<button onclick="goToPage(1)">1</button>`;
+            if (start > 2) {
+                html += `<span style="color:#edf2f7;font-size:0.8em;">…</span>`;
+            }
+        }
+
+        for (let p = start; p <= end; p++) {
+            html += `<button class="${p === currentPage ? 'active' : ''}" onclick="goToPage(${p})">${p}</button>`;
+        }
+
+        if (end < totalPages) {
+            if (end < totalPages - 1) {
+                html += `<span style="color:#edf2f7;font-size:0.8em;">…</span>`;
+            }
+            html += `<button onclick="goToPage(${totalPages})">${totalPages}</button>`;
+        }
+
+        html += `<button onclick="nextPage()" ${currentPage === totalPages ? 'disabled' : ''}>التالي</button>`;
+
+        const startItem = (currentPage - 1) * itemsPerPage + 1;
+        const endItem = Math.min(currentPage * itemsPerPage, totalItems);
+
+        html += `<span class="pagination-info">عرض ${startItem}–${endItem} من ${totalItems} منتج</span>`;
+
+        container.innerHTML = html;
+    }
+
+    function goToPage(page) {
+        currentPage = page;
+        renderProducts();
+        const productsTitle = document.querySelector('.section-title:nth-of-type(3)');
+        if (productsTitle) {
+            productsTitle.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    function nextPage() {
+        currentPage++;
+        renderProducts();
+        const productsTitle = document.querySelector('.section-title:nth-of-type(3)');
+        if (productsTitle) {
+            productsTitle.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    function prevPage() {
+        currentPage--;
+        renderProducts();
+        const productsTitle = document.querySelector('.section-title:nth-of-type(3)');
+        if (productsTitle) {
+            productsTitle.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    function renderAdminProductsList() {
+        const container = document.getElementById('adminProductsList');
+        if (!container) return;
+
+        if (!products.length) {
+            container.innerHTML = '<p style="font-size:0.85em;color:#718096;">لا توجد منتجات حالياً.</p>';
+            return;
+        }
+
+        container.innerHTML = products
+            .map(p => {
+                const hiddenLabel = p.hidden ? ' • مخفي من المتجر' : '';
+                const offerLabel  = p.offer ? ' • عرض' : '';
+                const viewsLabel  =
+                    (typeof p.views === 'number' && !isNaN(p.views))
+                        ? ` • 👁 ${p.views} زيارة`
+                        : '';
+                const note = p.internalNote || p.internal_note || '';
+
+                return `
+                <div class="admin-product-row">
+                    <div class="admin-product-main">
+                        <div class="admin-product-name">${p.name}</div>
+                        <div class="admin-product-meta">
+                            ${p.category || 'بدون قسم'} • ${p.price || ''}${hiddenLabel}${offerLabel}${viewsLabel}
+                        </div>
+                        ${
+                            note
+                                ? `<div class="admin-product-note" style="font-size:0.8em;color:#4a5568;margin-top:2px;">
+                                       📝 ${note}
+                                   </div>`
+                                : ''
+                        }
+                    </div>
+                    <div class="admin-product-actions">
+                        <button class="btn secondary" onclick="startEditProduct(${p.id})">✏️ تعديل</button>
+                        <button class="btn danger" onclick="deleteProduct(${p.id})">🗑 حذف</button>
+                    </div>
+                </div>
+            `;
+            })
+            .join('');
+    }
+
+    function renderStats() {
+        const totalProductsEl = document.getElementById('totalProducts');
+        const totalCategoriesEl = document.getElementById('totalCategories');
+        const totalMediaEl = document.getElementById('totalMedia');
+        const statsListEl = document.getElementById('statsCategoriesList');
+        const statsSummaryEl = document.getElementById('statsSummary');
+        const todayEl = document.getElementById('productsToday');
+        const weekEl = document.getElementById('products7Days');
+        const monthEl = document.getElementById('products30Days');
+
+        if (!totalProductsEl || !totalCategoriesEl || !totalMediaEl ||
+            !statsListEl || !statsSummaryEl || !todayEl || !weekEl || !monthEl) {
+            return;
+        }
+
+        const totalProducts = products.length;
+
+        const catMap = new Map();
+        products.forEach(p => {
+            const cat = p.category || 'بدون قسم';
+            catMap.set(cat, (catMap.get(cat) || 0) + 1);
+        });
+
+        const categoriesList = Array.from(catMap.keys());
+        const totalCategories = categoriesList.length;
+
+        let totalMedia = 0;
+        products.forEach(p => {
+            if (Array.isArray(p.media)) {
+                totalMedia += p.media.length;
+            }
+        });
+
+        totalProductsEl.textContent = totalProducts;
+        totalCategoriesEl.textContent = totalCategories;
+        totalMediaEl.textContent = totalMedia;
+
+        if (!categoriesList.length) {
+            statsListEl.innerHTML = '<li>لا توجد أقسام بعد.</li>';
+            statsSummaryEl.textContent = '';
+            todayEl.textContent = '0';
+            weekEl.textContent = '0';
+            monthEl.textContent = '0';
+            return;
+        }
+
+        const sortedCats = categoriesList
+            .map(cat => ({ cat, count: catMap.get(cat) }))
+            .sort((a, b) => b.count - a.count);
+
+        statsListEl.innerHTML = sortedCats
+            .map(item => `<li>${item.cat}: ${item.count} منتج</li>`)
+            .join('');
+
+        const max = sortedCats[0];
+        const min = sortedCats[sortedCats.length - 1];
+        const avg = totalCategories ? (totalProducts / totalCategories).toFixed(1) : 0;
+
+        let summary = `أكثر قسم يحتوي على منتجات: <strong>${max.cat}</strong> (${max.count} منتج). `;
+        if (min.cat !== max.cat) {
+            summary += `أقل قسم: <strong>${min.cat}</strong> (${min.count} منتج). `;
+        }
+        summary += `متوسط عدد المنتجات لكل قسم تقريباً: ${avg}.`;
+
+        statsSummaryEl.innerHTML = summary;
+
+        const now = new Date();
+        let todayCount = 0;
+        let last7Count = 0;
+        let last30Count = 0;
+
+        products.forEach(p => {
+            const dt = getProductDate(p);
+            if (!dt) return;
+
+            const diffMs = now - dt;
+            const diffDays = diffMs / (1000 * 60 * 60 * 24);
+
+            if (diffDays < 1) todayCount++;
+            if (diffDays < 7) last7Count++;
+            if (diffDays < 30) last30Count++;
+        });
+
+        todayEl.textContent = todayCount;
+        weekEl.textContent = last7Count;
+        monthEl.textContent = last30Count;
+    }
+
+    /* ===== سلة المشتريات (Cart) ===== */
+
+    function loadCartFromStorage() {
+        try {
+            const raw = localStorage.getItem('shop_cart');
+            if (!raw) {
+                cart = [];
+                updateCartUI();
+                return;
+            }
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+                cart = parsed
+                    .filter(i => i && typeof i.productId === 'number' && typeof i.qty === 'number')
+                    .map(i => ({
+                        productId: i.productId,
+                        qty: i.qty > 0 ? i.qty : 1
+                    }));
+            } else {
+                cart = [];
+            }
+        } catch (e) {
+            cart = [];
+        }
+        updateCartUI();
+    }
+
+    function saveCartToStorage() {
+        try {
+            localStorage.setItem('shop_cart', JSON.stringify(cart));
+        } catch (e) {
+            // تجاهل الأخطاء البسيطة
+        }
+    }
+
+    function updateCartUI() {
+        const fab   = document.getElementById('cartFab');
+        const label = document.getElementById('cartFabLabel');
+        if (!fab || !label) return;
+
+        const count = cart.reduce((sum, item) => sum + (item.qty || 0), 0);
+        if (count <= 0) {
+            fab.style.display = 'none';
+            label.textContent = 'سلة المشتريات (0)';
+        } else {
+            fab.style.display = 'inline-flex';
+            label.textContent = `سلة المشتريات (${count})`;
+        }
+    }
+
+    function addToCart(productId) {
+        const product = products.find(p => p.id === productId);
+        if (!product) {
+            alert('هذا المنتج غير متوفر حالياً.');
+            return;
+        }
+
+        const existing = cart.find(i => i.productId === productId);
+        if (existing) {
+            existing.qty += 1;
+        } else {
+            cart.push({ productId, qty: 1 });
+        }
+
+        saveCartToStorage();
+        updateCartUI();
+        alert('تمت إضافة المنتج إلى السلة 🛒');
+    }
+
+    function removeFromCart(productId) {
+        cart = cart.filter(i => i.productId !== productId);
+        saveCartToStorage();
+        updateCartUI();
+        renderCartModal();
+    }
+
+    function changeCartQty(productId, delta) {
+        const item = cart.find(i => i.productId === productId);
+        if (!item) return;
+
+        item.qty += delta;
+        if (item.qty <= 0) {
+            cart = cart.filter(i => i.productId !== productId);
+        }
+
+        saveCartToStorage();
+        updateCartUI();
+        renderCartModal();
+    }
+
+    function openCartModal() {
+        renderCartModal();
+        document.getElementById('cartModal').style.display = 'flex';
+    }
+
+    function closeCartModal() {
+        document.getElementById('cartModal').style.display = 'none';
+    }
+
+    function clearCart() {
+        if (!cart.length) return;
+        if (!confirm('هل تريد تفريغ السلة بالكامل؟')) return;
+
+        cart = [];
+        saveCartToStorage();
+        updateCartUI();
+        renderCartModal();
+    }
+
+    function renderCartModal() {
+        const container = document.getElementById('cartItemsContainer');
+        const totalEl   = document.getElementById('cartTotal');
+        if (!container || !totalEl) return;
+
+        if (!cart.length) {
+            container.innerHTML = `
+                <p style="font-size:0.85em;color:#718096;">
+                    السلة فارغة حالياً. أضف بعض المنتجات من زر "إضافة للسلة" في صفحة المنتجات.
+                </p>
+            `;
+            totalEl.textContent = '';
+            return;
+        }
+
+        let html  = '';
+        let total = 0;
+
+        cart.forEach(item => {
+            const p = products.find(pr => pr.id === item.productId);
+            if (!p) return;
+
+            const priceNum = extractPriceNumber(p.price);
+            if (!isNaN(priceNum)) {
+                total += priceNum * item.qty;
+            }
+
+            html += `
+                <div class="admin-product-row">
+                    <div class="admin-product-main">
+                        <div class="admin-product-name">${p.name}</div>
+                        <div class="admin-product-meta">
+                            ${p.price || ''}${p.category ? ' • ' + p.category : ''}
+                        </div>
+                    </div>
+                    <div class="admin-product-actions">
+                        <button class="btn secondary" onclick="changeCartQty(${p.id}, -1)">➖</button>
+                        <span style="min-width:24px;text-align:center;font-size:0.9em;">${item.qty}</span>
+                        <button class="btn secondary" onclick="changeCartQty(${p.id}, 1)">➕</button>
+                        <button class="btn danger" onclick="removeFromCart(${p.id})">🗑</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+
+        if (total > 0) {
+            totalEl.innerHTML =
+                `الإجمالي التقريبي: <strong>${total.toFixed(2)}</strong> (قد يختلف حسب العملة والعروض)`;
+        } else {
+            totalEl.textContent = '';
+        }
+    }
+
+    function checkoutCart() {
+        if (!cart.length) {
+            alert('السلة فارغة، أضف منتجات أولاً.');
+            return;
+        }
+
+        if (!whatsappNum) {
+            alert('يرجى إضافة رقم الواتساب في إعدادات المتجر أولاً');
+            return;
+        }
+
+        const phone = normalizePhone(whatsappNum);
+        if (!phone) {
+            alert('رقم الواتساب غير صالح، تأكد من كتابته مثل: 9689xxxxxxx بدون + أو مسافات');
+            return;
+        }
+
+        let message = 'مرحباً، أود طلب المنتجات التالية من سلة المشتريات:\n\n';
+        let total   = 0;
+
+        cart.forEach(item => {
+            const p = products.find(pr => pr.id === item.productId);
+            if (!p) return;
+
+            const priceNum = extractPriceNumber(p.price);
+            if (!isNaN(priceNum)) {
+                total += priceNum * item.qty;
+            }
+
+            message += `• ${p.name} (الكمية: ${item.qty}`;
+            if (p.price) {
+                message += `، السعر: ${p.price}`;
+            }
+            message += `)\n`;
+        });
+
+        if (total > 0) {
+            message += `\nالإجمالي التقريبي: ${total.toFixed(2)}\n`;
+        }
+
+        message += '\nالرجاء تأكيد توفر المنتجات وتحديث السعر النهائي.';
+
+        const url = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`;
+        window.open(url, '_blank');
+    }
+
+    /* ===== أحداث الإحصائيات (Events) ===== */
+
+    // تسجيل زيارة قسم
+    function logCategoryView(category) {
+        fetch('events_api.php?action=category_view', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+            },
+            body: 'category=' + encodeURIComponent(category)
+        }).catch(() => {});
+    }
+
+    // تسجيل نقرة واتساب (من صفحة المتجر)
+    function trackWhatsAppClick(productId) {
+        if (!productId) return;
+        fetch('events_api.php?action=whatsapp_click', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+            },
+            body: 'product_id=' + encodeURIComponent(productId)
+        }).catch(() => {});
+    }
+
+    // تسجيل زيارة لمنتج معيّن (عند الضغط على "عرض التفاصيل")
+    function trackProductView(productId) {
+        if (!productId) return;
+        try {
+            fetch('products_api.php?action=view', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+                },
+                body: 'id=' + encodeURIComponent(productId)
+            }).catch(() => {});
+        } catch (e) {
+            // نتجاهل أي خطأ بسيط
+        }
+    }
+
+    /* ===== تسجيل زيارات الزوار (visits_api) ===== */
+
+    function logVisit(pageName) {
+        try {
+            fetch('visits_api.php?action=log', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+                },
+                body: 'page=' + encodeURIComponent(pageName || 'index')
+            }).catch(() => {});
+        } catch (e) {
+            // نتجاهل أي خطأ بسيط
+        }
+    }
+
+    async function loadVisitorStats() {
+        try {
+            const res = await fetch('visits_api.php?action=stats');
+            const data = await res.json();
+            if (!data.success || !data.stats) {
+                console.warn('تعذر تحميل إحصائيات الزوار');
+                return;
+            }
+
+            const s = data.stats;
+
+            // الأرقام الأساسية
+            document.getElementById('visitorsTotal').textContent  = s.total  || 0;
+            document.getElementById('visitorsToday').textContent  = s.today  || 0;
+            document.getElementById('visitors7Days').textContent  = s.last7  || 0;
+            document.getElementById('visitors30Days').textContent = s.last30 || 0;
+
+            // الدول الأكثر زيارة
+            const countriesEl = document.getElementById('visitorsCountriesList');
+            if (s.countries && s.countries.length) {
+                countriesEl.innerHTML = s.countries
+                    .map(item => {
+                        const country = item.country && item.country.trim() !== ''
+                            ? item.country
+                            : 'غير معروف';
+                        return `<li>${country}: ${item.c} زيارة</li>`;
+                    })
+                    .join('');
+            } else {
+                countriesEl.innerHTML = '<li>لا توجد بيانات دول حتى الآن.</li>';
+            }
+
+            // آخر 30 زيارة
+            const recentEl = document.getElementById('recentVisitorsList');
+            if (s.recent && s.recent.length) {
+                recentEl.innerHTML = s.recent
+                    .map(v => {
+                        const country = v.country && v.country.trim() !== ''
+                            ? v.country
+                            : 'غير معروف';
+                        const page = v.page || '';
+                        const dt   = v.created_at || '';
+                        return `
+                            <div style="padding:4px 0;border-bottom:1px solid #e2e8f0;">
+                                <div><strong>IP:</strong> ${v.ip}</div>
+                                <div><strong>الدولة:</strong> ${country}</div>
+                                <div><strong>الصفحة:</strong> <span style="direction:ltr;unicode-bidi:bidi-override;">${page}</span></div>
+                                <div><strong>الوقت:</strong> ${dt}</div>
+                            </div>
+                        `;
+                    })
+                    .join('');
+            } else {
+                recentEl.innerHTML = '<div>لا توجد زيارات مسجلة بعد.</div>';
+            }
+
+        } catch (e) {
+            console.error('خطأ في تحميل إحصائيات الزوار', e);
+        }
+    }
+
+    /* ===== لوحة المشتركين (subscribers_api) ===== */
+
+    // تحميل قائمة المشتركين من الخادم
+    async function loadSubscribers() {
+        try {
+            const res = await fetch('subscribers_api.php?action=list');
+            const data = await res.json();
+
+            if (data.success && Array.isArray(data.subscribers)) {
+                subscribers = data.subscribers;
+            } else {
+                subscribers = [];
+            }
+
+            renderSubscribersTable();
+        } catch (e) {
+            console.error('خطأ في تحميل قائمة المشتركين', e);
+            subscribers = [];
+            renderSubscribersTable();
+        }
+    }
+
+    // رسم جدول المشتركين
+    function renderSubscribersTable() {
+        const tbody = document.getElementById('adminSubscribersTbody');
+        const summaryEl = document.getElementById('adminSubscribersSummary');
+        if (!tbody || !summaryEl) return;
+
+        if (!subscribers.length) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" style="padding:8px;text-align:center;color:#718096;">
+                        لا توجد بيانات مشتركين حتى الآن.
+                    </td>
+                </tr>
+            `;
+            summaryEl.textContent = 'لا توجد بيانات مشتركين بعد.';
+            return;
+        }
+
+        let phonesCount = 0;
+        let emailsCount = 0;
+
+        const rowsHtml = subscribers.map((s, index) => {
+            const name   = s.name   || s.full_name || '';
+            const phone  = (s.phone || s.mobile || '').trim();
+            const email  = s.email  || '';
+            const source = s.source || '';
+            const created = s.created_at || s.createdAt || '';
+
+            if (phone) phonesCount++;
+            if (email) emailsCount++;
+
+            return `
+                <tr>
+                    <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">${index + 1}</td>
+                    <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">${name}</td>
+                    <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;direction:ltr;unicode-bidi:bidi-override;">${phone}</td>
+                    <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;direction:ltr;unicode-bidi:bidi-override;">${email}</td>
+                    <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">${source}</td>
+                    <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;">${created}</td>
+                </tr>
+            `;
+        }).join('');
+
+        tbody.innerHTML = rowsHtml;
+
+        const total = subscribers.length;
+        summaryEl.innerHTML =
+            `إجمالي المشتركين: <strong>${total}</strong> &nbsp;` +
+            `• لديهم رقم جوال: <strong>${phonesCount}</strong> &nbsp;` +
+            `• لديهم بريد إلكتروني: <strong>${emailsCount}</strong>`;
+    }
+
+    // نسخ كل أرقام الجوال
+    function copyAllSubscriberPhones() {
+        if (!subscribers || !subscribers.length) {
+            alert('لا توجد بيانات مشتركين لنسخها.');
+            return;
+        }
+
+        const phones = subscribers
+            .map(s => (s.phone || s.mobile || '').trim())
+            .filter(Boolean);
+
+        if (!phones.length) {
+            alert('لا توجد أرقام جوال محفوظة للمشتركين.');
+            return;
+        }
+
+        const uniquePhones = Array.from(new Set(phones));
+        const text = uniquePhones.join('\n');
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text)
+                .then(() => {
+                    alert(`تم نسخ ${uniquePhones.length} رقم إلى الحافظة ✅`);
+                })
+                .catch(() => {
+                    window.prompt('انسخ الأرقام التالية:', text);
+                });
+        } else {
+            window.prompt('انسخ الأرقام التالية:', text);
+        }
+    }
+
+    // تصدير المشتركين إلى CSV مع BOM + الحفاظ على 00 في بداية الرقم
+    function exportSubscribersCSV() {
+        if (!subscribers || !subscribers.length) {
+            alert('لا توجد بيانات مشتركين لتصديرها.');
+            return;
+        }
+
+        const headers = ['id', 'name', 'phone', 'email', 'source', 'created_at'];
+        const rows = [];
+
+        // السطر الأول: العناوين
+        rows.push(headers.join(','));
+
+        subscribers.forEach(s => {
+            const id       = s.id ?? '';
+            const name     = s.name ?? s.full_name ?? '';
+            const rawPhone = (s.phone ?? s.mobile ?? '').toString().trim();
+            const email    = s.email ?? '';
+            const source   = s.source ?? '';
+            const created  = s.created_at ?? s.createdAt ?? '';
+
+            // 👈 هنا نجبر Excel يعامل الرقم كنص بالحرف '
+            // مثال في CSV: '009689xxxxxxx فيظهر في Excel كـ 009689xxxxxxx بدون حذف الأصفار
+            const phoneForCsv = rawPhone ? "'" + rawPhone : '';
+
+            const values = [id, name, phoneForCsv, email, source, created];
+
+            const row = values.map(value => {
+                const v = String(value).replace(/"/g, '""'); // هروب علامات التنصيص
+                return `"${v}"`;
+            }).join(',');
+
+            rows.push(row);
+        });
+
+        // إضافة BOM في بداية الملف لضمان قراءة UTF-8 بشكل صحيح في Excel
+        const csvContent = '\uFEFF' + rows.join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        const now = new Date();
+        const ts = now.toISOString().slice(0, 19).replace(/[:T]/g, '-');
+        a.href = url;
+        a.download = `subscribers-${ts}.csv`;
+
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    /* ===== واتساب ===== */
+
+    function normalizePhone(num) {
+        return String(num).replace(/[^\d]/g, '');
+    }
+
+    // 🆕 تهيئة مكتبة intl-tel-input لحقل الاشتراك
+    function initSubscriptionPhoneInput() {
+        const input = document.getElementById('subPhone');
+        if (!input || !window.intlTelInput) return;
+
+        subPhoneITI = window.intlTelInput(input, {
+            initialCountry: "auto",
+            separateDialCode: true,
+            preferredCountries: ["om", "sa", "ae", "qa", "kw", "bh", "ye", "eg"],
+            geoIpLookup: function (success, failure) {
+                fetch("https://ipapi.co/json/")
+                    .then(res => res.json())
+                    .then(data => {
+                        const code = (data.country_code || data.country || "OM").toLowerCase();
+                        success(code); // يختار الدولة تلقائياً حسب الـ IP
+                    })
+                    .catch(() => {
+                        success("om"); // افتراضي = عُمان
+                    });
+            },
+            utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/18.1.1/js/utils.min.js"
+        });
+    }
+
+    // 🆕 دالة اشتراك الزوار في تنبيهات العروض
+    // - تستخدم مكتبة intl-tel-input لأخذ الدولة + مفتاح الاتصال
+    // - تحفظ الرقم في قاعدة البيانات بصيغة: 00 + كود الدولة + الرقم (مثال: 009689xxxxxxx)
+    async function subscribeToOffers() {
+        const nameInput  = document.getElementById('subName');
+        const phoneInput = document.getElementById('subPhone');
+        const msgEl      = document.getElementById('subscriptionMessage');
+
+        if (!nameInput || !phoneInput || !msgEl) return;
+
+        const nameRaw = nameInput.value.trim();
+
+        // إعادة تعيين الرسالة
+        msgEl.textContent = '';
+        msgEl.classList.remove('success', 'error');
+
+        if (!nameRaw) {
+            msgEl.textContent = 'يرجى إدخال الاسم.';
+            msgEl.classList.add('error');
+            return;
+        }
+
+        let phoneForStore = '';
+
+        // إذا كانت مكتبة intl-tel-input متوفرة نستخدمها
+        if (subPhoneITI && typeof subPhoneITI.getNumber === 'function') {
+            const e164 = subPhoneITI.getNumber(); // مثال: +9689xxxxxxx
+            const isValid = subPhoneITI.isValidNumber();
+
+            if (!e164 || !isValid) {
+                msgEl.textContent = 'يرجى إدخال رقم واتساب صحيح مع اختيار الدولة.';
+                msgEl.classList.add('error');
+                return;
+            }
+
+            // تحويل +9689xxxxxxx إلى 009689xxxxxxx
+            const digits = e164.replace(/[^\d]/g, ''); // 9689xxxxxxx
+            phoneForStore = '00' + digits;            // 009689xxxxxxx
+        } else {
+            // في حال لم تُحمّل المكتبة لأي سبب، نرجع لسلوك احتياطي
+            const phoneRaw = phoneInput.value.trim();
+            const digits   = normalizePhone(phoneRaw);
+
+            if (!digits || digits.length < 6) {
+                msgEl.textContent = 'يرجى إدخال رقم واتساب بشكل صحيح.';
+                msgEl.classList.add('error');
+                return;
+            }
+
+            phoneForStore = digits.startsWith('00') ? digits : ('00' + digits);
+        }
+
+        const formData = new URLSearchParams();
+        formData.append('name',  nameRaw);
+        formData.append('phone', phoneForStore); // يُخزن في قاعدة البيانات بصيغة 00...
+
+        try {
+            const res = await fetch('subscribers_api.php?action=subscribe', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+                },
+                body: formData.toString()
+            });
+
+            const data = await res.json();
+
+            if (!data.success) {
+                msgEl.textContent = data.message || 'تعذر حفظ الاشتراك، حاول مرة أخرى لاحقاً.';
+                msgEl.classList.add('error');
+                return;
+            }
+
+            msgEl.textContent = data.message || 'تم تسجيل اشتراكك بنجاح ✅ سنقوم بتنبيهك عند وجود عروض جديدة.';
+            msgEl.classList.add('success');
+
+            // إعادة تعيين الحقول
+            nameInput.value  = '';
+            phoneInput.value = '';
+            if (subPhoneITI) {
+                subPhoneITI.setNumber('');
+            }
+        } catch (e) {
+            console.error('خطأ أثناء حفظ الاشتراك', e);
+            msgEl.textContent = 'حدث خطأ أثناء الاتصال بالخادم، حاول مرة أخرى.';
+            msgEl.classList.add('error');
+        }
+    }
+
+    // تم تعديل الدالة لتستقبل productId أيضاً لتسجيل الحدث في قاعدة البيانات
+    function contactWhatsApp(productId, productName) {
+        if (!whatsappNum) {
+            alert('يرجى إضافة رقم الواتساب في إعدادات المتجر أولاً');
+            return;
+        }
+
+        // تسجيل نقرة واتساب في جدول الأحداث
+        trackWhatsAppClick(productId);
+
+        const phone = normalizePhone(whatsappNum);
+        if (!phone) {
+            alert('رقم الواتساب غير صالح، تأكد من كتابته مثل: 9689xxxxxxx بدون + أو مسافات');
+            return;
+        }
+
+        const message = `مرحباً، أنا مهتم بالمنتج: ${productName}`;
+        const url = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`;
+
+        window.location.href = url;
+    }
+
+    // مشاركة المنتج مع رابط product.php?id=...&slug=...
+    function shareProduct(productId) {
+        const product = products.find(p => p.id === productId);
+        if (!product) return;
+
+        const productUrl = getProductPageUrl(product);
+
+        const text =
+            `منتج: ${product.name}\n` +
+            (product.category ? `القسم: ${product.category}\n` : '') +
+            (product.price ? `السعر: ${product.price}\n` : '') +
+            `رابط المنتج: ${productUrl}`;
+
+        if (navigator.share) {
+            navigator.share({
+                title: product.name,
+                text: text,
+                url: productUrl
+            }).catch(() => {});
+        } else {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => {
+                        alert('تم نسخ معلومات المنتج ورابطه، يمكنك لصقها في أي مكان ✅');
+                    })
+                    .catch(() => {
+                        window.prompt('انسخ النص التالي لمشاركته:', text);
+                    });
+            } else {
+                window.prompt('انسخ النص التالي لمشاركته:', text);
+            }
+        }
+    }
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadData();            // تحميل المنتجات والإعدادات
+    loadCartFromStorage(); // تحميل سلة المشتريات
+    logVisit('index');     // تسجيل زيارة صفحة الرئيسية
+    initSubscriptionPhoneInput(); // 🆕 تهيئة حقل الواتساب بالمكتبة
+
+    // 👇 لو جاي من product.php#cart افتح السلة مباشرة
+    if (window.location.hash === '#cart') {
+        // ننتظر جزء من الثانية عشان تتجهز العناصر في الصفحة
+        setTimeout(() => {
+            if (typeof openCartModal === 'function') {
+                openCartModal();
+            }
+        }, 300);
+    }
+
+    // 👇 لو تغيّر الهاش داخل الصفحة إلى #cart افتح السلة
+    window.addEventListener('hashchange', () => {
+        if (window.location.hash === '#cart' && typeof openCartModal === 'function') {
+            openCartModal();
+        }
+    });
+});
+</script>
+
+<!-- 🆕 سكربت مكتبة أرقام الدول + الأعلام -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/18.1.1/js/intlTelInput.min.js"></script>
+
+</body>
+</html>

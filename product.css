@@ -1,0 +1,672 @@
+/* =========================================
+   الإعدادات العامة (Reset & Body)
+   ========================================= */
+
+/* إعادة ضبط الهوامش والحشوات لكل العناصر،
+   مع box-sizing: border-box لتسهيل حساب الأحجام */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* إعدادات جسم الصفحة: الخط، الخلفية المتدرجة،
+   الحد الأدنى للارتفاع، ولون النص الافتراضي */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    color: #2d3748;
+}
+
+/* حاوية رئيسية لتوسيط المحتوى وضبط عرضه */
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px 15px 40px;
+}
+
+
+/* =========================================
+   الهيدر الجديد مع الشعار (Header & Store Brand)
+   ========================================= */
+
+/* رأس الصفحة: توسيط العناصر ومسافة تحتية */
+header {
+    text-align: center;
+    margin-bottom: 20px;
+    padding-top: 20px;
+}
+
+/* سطر يحتوي الشعار + نص المتجر (اسم ووصف) */
+.store-brand {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+/* مربع الشعار: لا يظهر افتراضيًا إلا إذا كان هناك شعار */
+.store-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #edf2f7;
+    display: none; /* نُظهره فقط إذا فيه رابط شعار حقيقي */
+}
+
+/* صورة الشعار داخل المربع */
+.store-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* النص بجانب الشعار (اسم المتجر + الوصف) */
+.store-text {
+    text-align: right;
+}
+
+/* عنوان المتجر الرئيسي */
+header h1 {
+    font-size: 1.6em;
+    color: #fff;
+    margin-bottom: 3px;
+}
+
+/* وصف قصير تحت عنوان المتجر */
+header p {
+    color: rgba(255, 255, 255, .85);
+    font-size: .9em;
+}
+
+
+/* =========================================
+   رابط الرجوع (Back Link)
+   ========================================= */
+
+/* رابط العودة للصفحة الرئيسية مثلاً */
+a.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 15px;
+    text-decoration: none;
+    font-size: .9em;
+    color: #edf2f7;
+}
+
+/* الأيقونة داخل رابط الرجوع (غالباً سهم رجوع) */
+a.back-link span:first-child {
+    font-size: 1.2em;
+}
+
+
+/* =========================================
+   تخطيط صفحة المنتج (Product Layout)
+   ========================================= */
+
+/* غلاف صفحة المنتج: عمود للمعرض وعمود للتفاصيل */
+.product-wrapper {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr);
+    gap: 20px;
+}
+
+/* كرت المعرض (الجانب الخاص بالصور/الفيديوهات) */
+.product-card {
+    background: rgba(255, 255, 255, .98);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .16);
+}
+
+/* حاوية الصورة/المعرض أعلى الكرت */
+.product-image {
+    position: relative;
+    width: 100%;
+    background: #edf2f7;
+    overflow: hidden;
+}
+
+
+/* =========================================
+   الشارات (Badges: جديد / عرض)
+   ========================================= */
+
+/* خصائص مشتركة لشارات "جديد" و "عرض" */
+.badge-new,
+.badge-offer {
+    position: absolute;
+    top: 8px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: .75em;
+    font-weight: 600;
+    color: #fff;
+    z-index: 2;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
+}
+
+/* شارة "جديد" باللون الأخضر في اليسار */
+.badge-new {
+    left: 8px;
+    background: #38a169;
+}
+
+/* شارة "عرض" باللون الأحمر في اليمين */
+.badge-offer {
+    right: 8px;
+    background: #e53e3e;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
+}
+
+
+/* =========================================
+   عنصر بديل عند عدم وجود صورة (Placeholder)
+   ========================================= */
+
+/* يظهر مثلاً أيقونة أو نص عندما لا توجد صورة للمنتج */
+.placeholder {
+    width: 100%;
+    height: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3em;
+    color: #a0aec0;
+}
+
+
+/* =========================================
+   المعرض (Gallery داخل كرت المنتج)
+   ========================================= */
+
+/* حاوية المعرض (سلايدر الصور/الفيديوهات) */
+.gallery-container {
+    position: relative;
+    width: 100%;
+    height: 260px;
+    overflow: hidden;
+}
+
+/* كل شريحة في المعرض (صورة/فيديو/iframe) */
+.gallery-item {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    background: #000;
+}
+
+/* الوسائط داخل الشريحة: تغطي كامل المساحة مع crop مناسب */
+.gallery-item img,
+.gallery-item video,
+.gallery-item iframe {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* أزرار التنقل (السابق/التالي) داخل المعرض */
+.gallery-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, .45);
+    color: #fff;
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.1em;
+}
+
+/* زر السابق في جهة اليمين */
+.gallery-nav.prev {
+    right: 8px;
+}
+
+/* زر التالي في جهة اليسار */
+.gallery-nav.next {
+    left: 8px;
+}
+
+/* النقاط أسفل المعرض لتمثيل عدد الشرائح */
+.gallery-dots {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 4px;
+}
+
+/* نقطة واحدة للشرائح */
+.gallery-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .6);
+    cursor: pointer;
+}
+
+/* النقطة النشطة (الشريحة الحالية) */
+.gallery-dot.active {
+    background: #667eea;
+}
+
+/* شريط الصور المصغرة تحت المعرض (Thumbnails) */
+.gallery-thumbs {
+    display: flex;
+    gap: 6px;
+    padding: 6px 8px 8px;
+    background: #f7fafc;
+    border-top: 1px solid #e2e8f0;
+    overflow-x: auto;
+}
+
+/* تخصيص شريط التمرير للثامبنيل (WebKit) */
+.gallery-thumbs::-webkit-scrollbar {
+    height: 4px;
+}
+
+.gallery-thumbs::-webkit-scrollbar-thumb {
+    background: #cbd5e0;
+    border-radius: 10px;
+}
+
+/* مظهر كل صورة مصغرة (Thumbnail) */
+.gallery-thumb {
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid #e2e8f0;
+    background: #000;
+    position: relative;
+    cursor: pointer;
+}
+
+/* صورة المصغّر نفسها */
+.gallery-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* طبقة أيقونة (مثلاً أيقونة تشغيل للفيديو) فوق المصغّر */
+.gallery-thumb-icon {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .9em;
+    color: #fff;
+    background: rgba(0, 0, 0, .7);
+}
+
+/* المصغّر النشط: إطار و ظل أزرق */
+.gallery-thumb.active {
+    border-color: #667eea;
+    box-shadow: 0 0 0 2px rgba(102, 126, 234, .5);
+}
+
+
+/* =========================================
+   كرت تفاصيل المنتج (Product Details)
+   ========================================= */
+
+/* كرت يحتوي اسم المنتج، سعـره، الوصف، والأزرار */
+.product-details-card {
+    background: rgba(255, 255, 255, .98);
+    border-radius: 18px;
+    padding: 16px 14px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .16);
+}
+
+/* فئة/قسم المنتج */
+.product-category {
+    font-size: .85em;
+    color: #718096;
+    margin-bottom: 4px;
+}
+
+/* اسم المنتج */
+.product-name {
+    font-size: 1.3em;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 4px;
+}
+
+/* سعر المنتج */
+.product-price {
+    font-size: 1.2em;
+    font-weight: 700;
+    color: #2b6cb0;
+    margin-bottom: 10px;
+}
+
+/* وصف المنتج بالتفصيل */
+.product-description {
+    font-size: .92em;
+    color: #4a5568;
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+/* معلومات إضافية (Meta) مثل الكود، الحالة، المخزون... */
+.product-meta {
+    font-size: .8em;
+    color: #718096;
+    margin-bottom: 12px;
+}
+
+
+/* =========================================
+   أزرار الإجراءات (واتساب - سلة - مشاركة)
+   ========================================= */
+
+/* حاوية الأزرار: شبكتان في الديسكتوب (زرين بكل صف) */
+.product-actions {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* زرّان في كل صف على الشاشات الواسعة */
+    gap: 8px;
+    align-items: stretch;
+}
+
+/* مظهر عام لأزرار الإجراءات */
+.product-actions button {
+    width: 100%;
+    border-radius: 999px;
+    padding: 9px 12px;
+    font-size: .85em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease,
+        filter 0.15s ease,
+        background-color 0.15s ease;
+}
+
+/* أيقونة الزر (غالباً الإيموجي أو رمز) */
+.product-actions button span:first-child {
+    font-size: 1.15em;
+}
+
+/* نص الزر */
+.product-actions button span:last-child {
+    font-weight: 600;
+}
+
+/* زر الواتساب: لون أخضر رسمي */
+.whatsapp-btn {
+    background: #25d366;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 211, 102, .35);
+}
+
+/* زر المشاركة: خلفية رمادية فاتحة */
+.share-btn {
+    background: #edf2f7;
+    color: #2d3748;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, .10);
+}
+
+/* زر السلة الجديد: أزرق مثل تصميم الرئيسية */
+.cart-btn {
+    background: #4299e1;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(66, 153, 225, .35);
+}
+
+/* تأثير Hover عام على أزرار الإجراءات */
+.product-actions button:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.03);
+}
+
+/* تعزيز ظل زر الواتساب عند التمرير */
+.whatsapp-btn:hover {
+    box-shadow: 0 5px 14px rgba(37, 211, 102, .45);
+}
+
+/* تغيير بسيط في خلفية زر المشاركة عند التمرير */
+.share-btn:hover {
+    background: #e2e8f0;
+}
+
+/* تعزيز ظل زر السلة عند التمرير */
+.cart-btn:hover {
+    box-shadow: 0 5px 13px rgba(66, 153, 225, .45);
+}
+
+
+/* =========================================
+   ملاحظات ورسائل الحالة (Notes & Status)
+   ========================================= */
+
+/* نص ملاحظة صغيرة تحت بعض العناصر */
+.note {
+    font-size: .78em;
+    color: #a0aec0;
+    margin-top: 4px;
+}
+
+/* رسالة حالة في منتصف الصفحة (مثلاً: المنتج غير متوفر) */
+.status-msg {
+    text-align: center;
+    color: #edf2f7;
+    font-size: 1.1em;
+    margin-top: 40px;
+}
+
+/* نص إضافي صغير تحت رسالة الحالة */
+.status-msg small {
+    display: block;
+    margin-top: 6px;
+    font-size: .8em;
+    opacity: .8;
+}
+
+
+/* =========================================
+   الليتبوكس (تكبير الصور/الفيديوهات)
+   ========================================= */
+
+/* غطاء يغطي كامل الشاشة عند تكبير الوسائط */
+.lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 30;
+}
+
+/* حاوية المحتوى داخل الليتبوكس */
+.lightbox-content-wrapper {
+    position: relative;
+    max-width: 95%;
+    max-height: 95vh;
+    width: 900px;
+}
+
+/* صندوق يعرض الصورة/الفيديو المكبّر */
+.lightbox-content {
+    width: 100%;
+    max-height: 80vh;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+/* الوسائط داخل الليتبوكس */
+.lightbox-content img,
+.lightbox-content video,
+.lightbox-content iframe {
+    max-width: 100%;
+    max-height: 80vh;
+}
+
+/* زر إغلاق الليتبوكس (X) */
+.lightbox-close {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 1.5em;
+    cursor: pointer;
+}
+
+/* أسهم التنقل بين الوسائط داخل الليتبوكس */
+.lightbox-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 2em;
+    cursor: pointer;
+}
+
+/* سهم السابق (يمين) */
+.lightbox-arrow.prev {
+    right: -25px;
+}
+
+/* سهم التالي (يسار) */
+.lightbox-arrow.next {
+    left: -25px;
+}
+
+
+/* =========================================
+   زر السلة العائم (Floating Cart)
+   ========================================= */
+
+/* زر دائري ثابت أسفل يسار الشاشة لعرض حالة السلة */
+.floating-cart {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #4299e1;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .28);
+    cursor: pointer;
+    z-index: 40;
+    font-size: .85em;
+}
+
+/* أيقونة السلة داخل الزر */
+.floating-cart-icon {
+    font-size: 1.2em;
+}
+
+/* نص الزر (مثل: سلة الطلب) */
+.floating-cart-text {
+    font-weight: 600;
+}
+
+/* عدّاد عدد العناصر داخل السلة */
+.floating-cart-count {
+    min-width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: #edf2f7;
+    color: #1a202c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .8em;
+    font-weight: 700;
+    padding: 0 6px;
+}
+
+
+/* =========================================
+   التجاوب مع الشاشات (Media Query ≤ 768px)
+   ========================================= */
+
+@media (max-width: 768px) {
+
+    /* على الشاشات الصغيرة: عمود واحد (المعرض فوق، التفاصيل تحت) */
+    .product-wrapper {
+        grid-template-columns: 1fr;
+    }
+
+    /* تقليل ارتفاع المعرض قليلاً على الموبايل */
+    .gallery-container {
+        height: 230px;
+    }
+
+    /* الليتبوكس يستخدم عرض الشاشة كاملاً تقريباً */
+    .lightbox-content-wrapper {
+        width: 100%;
+    }
+
+    /* تقريب الأسهم للداخل حتى لا تخرج عن الشاشة */
+    .lightbox-arrow.prev {
+        right: 5px;
+    }
+
+    .lightbox-arrow.next {
+        left: 5px;
+    }
+
+    /* تقريب زر الإغلاق للداخل قليلاً */
+    .lightbox-close {
+        top: -35px;
+        left: 5px;
+    }
+
+    /* في الموبايل نسمح للشعار + النص أن يلتفوا لسطرين */
+    .store-brand {
+        flex-wrap: wrap;
+    }
+
+    /* النص يكون في المنتصف بدل اليمين */
+    .store-text {
+        text-align: center;
+    }
+
+    /* على الجوال: زر واحد في كل صف داخل منطقة الأزرار */
+    .product-actions {
+        grid-template-columns: 1fr;
+    }
+
+    /* تعديل بسيط لموضع وحجم زر السلة العائم */
+    .floating-cart {
+        bottom: 14px;
+        left: 14px;
+        padding: 7px 12px;
+    }
+}

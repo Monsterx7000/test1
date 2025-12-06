@@ -1,0 +1,12 @@
+<?php
+// admin_logout.php
+header('Content-Type: application/json; charset=utf-8');
+session_start();
+
+$_SESSION = [];
+session_destroy();
+
+echo json_encode([
+    'success' => true,
+    'message' => 'تم تسجيل الخروج'
+], JSON_UNESCAPED_UNICODE);
